@@ -121,13 +121,13 @@ export function ClearCentsLogo({
       {showWordmark && (
         <span
           className={[
-            'font-sans text-[1.15rem] font-semibold tracking-[-0.025em] text-[#FFFFFF]',
+            'font-sans text-[1.15rem] font-semibold tracking-[-0.025em] text-[var(--color-heading)]',
             wordmarkClassName,
           ]
             .filter(Boolean)
             .join(' ')}
         >
-          Clear<span className="text-[#BAFF39]">Cents</span>
+          Clear<span className="text-[var(--color-emerald-400)]">Cents</span>
         </span>
       )}
     </span>

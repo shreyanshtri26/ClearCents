@@ -201,22 +201,6 @@ function AppShell() {
         </nav>
 
         <div className="sidebar__footer">
-          <button
-            aria-label={
-              theme === 'dark'
-                ? 'Switch to Institutional Light theme'
-                : 'Switch to Executive Dark theme'
-            }
-            className="theme-toggle"
-            onClick={toggleTheme}
-            type="button"
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            <span>
-              {theme === 'dark' ? 'Institutional Light' : 'Executive Dark'}
-            </span>
-          </button>
-
           <div className="user-summary">
             <span className="user-summary__avatar">{initials}</span>
 
@@ -283,6 +267,18 @@ function AppShell() {
             >
               Add Transaction
             </Button>
+
+            <button
+              aria-label={
+                theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+              }
+              className="icon-button top-bar__theme-toggle"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              type="button"
+            >
+              {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
 
             <NavLink
               aria-label={
