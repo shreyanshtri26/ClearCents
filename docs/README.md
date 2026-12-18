@@ -18,6 +18,10 @@ Most backend contributions can be developed and tested locally with Docker Compo
 
 Read [Reliability and concurrency](architecture/reliability-and-concurrency.md) when working on messaging, imports, transactions, retries, locking, idempotency, or failure recovery.
 
+### I want to run or deploy the hosted demo (Vercel + Neon)
+
+Read [Vercel and Neon demo deployment](deployment/vercel-neon.md) for the serverless stack, database scripts, and the GitHub Actions deploy.
+
 ### I want to understand the engineering design
 
 Read:

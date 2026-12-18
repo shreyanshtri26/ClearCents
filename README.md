@@ -4,6 +4,39 @@ ClearCents is an event-driven personal finance platform built with Java 25 and S
 
 ClearCents enables users to manage financial accounts, record and categorize transactions, import CSV statements at scale, track monthly category budgets, inspect spending summaries, and receive persistent budget notifications. A lightweight React and TypeScript reference client is included to exercise the API workflows.
 
+## Live Demo
+
+**https://clearcents.vercel.app**
+
+Visitors who are not signed in land on a read-only dashboard preview: the summary cards and charts are readable, the detail sections are blurred, and any click prompts a log-in. Sign in with the seeded demo account to use the full app:
+
+| | |
+|---|---|
+| Username | `demo` (or `demo@clearcents.app`) |
+| Password | `ClearCents#2026` |
+
+The demo runs on a serverless stack (Vercel + Neon Postgres) described in [Vercel and Neon demo deployment](docs/deployment/vercel-neon.md). The full event-driven backend (Spring Boot, SQS, Spring Batch) deploys to AWS as described below.
+
+## Screenshots
+
+Signed-in views of each sidebar screen (dark theme, INR demo data). A light theme is available from the top bar.
+
+| Dashboard | Accounts |
+| --- | --- |
+| ![Dashboard](docs/images/screens/dashboard.jpg) | ![Accounts](docs/images/screens/accounts.jpg) |
+
+| Transactions | Budgets |
+| --- | --- |
+| ![Transactions](docs/images/screens/transactions.jpg) | ![Budgets](docs/images/screens/budgets.jpg) |
+
+| CSV imports | Alerts |
+| --- | --- |
+| ![CSV imports](docs/images/screens/csv-imports.jpg) | ![Alerts](docs/images/screens/alerts.jpg) |
+
+| Profile |
+| --- |
+| ![Profile](docs/images/screens/profile.jpg) |
+
 ## Core Capabilities
 
 ### Security and Identity
@@ -18,7 +51,7 @@ ClearCents enables users to manage financial accounts, record and categorize tra
 
 - Create, update, and close financial accounts while preserving historical transactions.
 - Track opening and current balances under pessimistic locking during balance mutations.
-- Enforce per-user base currency isolation (`USD`, `EUR`, `GBP`, `CAD`, `AUD`).
+- Enforce per-user base currency isolation (`USD`, `EUR`, `GBP`, `CAD`, `AUD`, `INR`).
 
 ### Transactions
 
@@ -48,33 +81,14 @@ ClearCents is structured as two independently deployable Spring Boot application
 - **API Service (`services/api-service`)**: Owns HTTP endpoints, Spring Security, authentication, authorization, account and transaction commands, reporting queries, CSV uploads, Flyway schema migrations, and the transactional outbox relay.
 - **Worker Service (`services/worker-service`)**: Consumes Amazon SQS messages, runs transaction categorization, evaluates budgets, creates notifications, and executes restartable Spring Batch CSV import jobs.
 - **Event Contracts (`event-contracts`)**: Defines immutable asynchronous event payloads shared between the API and worker services without coupling their runtime codebases.
-- **Reference Frontend (`frontend`)**: Provides a responsive React, TypeScript, and Vite client for demonstrating and testing backend workflows.
+- **Reference Frontend (`frontend`)**: Provides a responsive React, TypeScript, and Vite client with dark and light themes, currency-aware amount inputs, and a guest preview mode.
+- **Serverless demo API (`api`)**: A TypeScript Vercel Function backed by Neon Postgres that implements the same REST contract for the hosted demo.
 
 Both services share one PostgreSQL database to keep multi-entity financial invariants and transactional outbox guarantees straightforward while preserving clear module boundaries for future service extraction.
 
 ![ClearCents application architecture](docs/images/application-architecture.png)
 
 For component details and data flows, see the [Architecture Overview](docs/architecture/overview.md).
-
-## Screenshots
-
-Signed-in views of each sidebar screen, using the seeded demo account (`demo` / `ClearCents#2026`).
-
-| Dashboard | Accounts |
-| --- | --- |
-| ![Dashboard](docs/images/screens/dashboard.jpg) | ![Accounts](docs/images/screens/accounts.jpg) |
-
-| Transactions | Budgets |
-| --- | --- |
-| ![Transactions](docs/images/screens/transactions.jpg) | ![Budgets](docs/images/screens/budgets.jpg) |
-
-| CSV imports | Alerts |
-| --- | --- |
-| ![CSV imports](docs/images/screens/csv-imports.jpg) | ![Alerts](docs/images/screens/alerts.jpg) |
-
-| Profile |
-| --- |
-| ![Profile](docs/images/screens/profile.jpg) |
 
 ### Reliability and Concurrency Model
 
@@ -100,7 +114,8 @@ See [Reliability and Concurrency](docs/architecture/reliability-and-concurrency.
 | Cloud Infrastructure | Terraform, Amazon ECS (Fargate), ECR, RDS, ElastiCache, VPC, ALB, CloudFront, Secrets Manager, IAM |
 | Observability | Spring Boot Actuator, Micrometer, Amazon CloudWatch logs, metrics, dashboards, and alarms |
 | Testing | JUnit 5, Mockito, Testcontainers (PostgreSQL, LocalStack), k6 |
-| Reference Client | React, TypeScript, Vite |
+| Reference Client | React, TypeScript, Vite, Tailwind CSS, Recharts |
+| Hosted Demo | Vercel (static site + Functions), Neon Postgres, GitHub Actions |
 
 ## Repository Structure
 
@@ -110,7 +125,9 @@ clearcents-platform/
 |-- services/
 |   |-- api-service/          REST API, security, uploads, outbox relay, Flyway migrations
 |   +-- worker-service/       SQS consumers, categorization, budgets, Spring Batch imports
-|-- frontend/                 Lightweight React and TypeScript reference client
+|-- frontend/                 React and TypeScript client
+|-- api/                      Vercel Function API used by the hosted demo
+|-- scripts/                  Neon migration and demo-data seed scripts
 |-- infrastructure/           Local Docker Compose and LocalStack initialization
 |-- deployment/terraform/     AWS infrastructure as code
 |-- performance-tests/        k6 smoke and load test scenarios
@@ -169,10 +186,14 @@ npm install
 npm run dev
 ```
 
-Ensure `frontend/.env.local` points to your local API instance:
+Point `frontend/.env.local` at the API you want to use:
 
 ```properties
+# Local Spring Boot API
 VITE_API_PROXY_TARGET=http://localhost:8080
+
+# ...or the hosted demo API (sign in with the demo account above)
+# VITE_API_PROXY_TARGET=https://clearcents.vercel.app
 ```
 
 Open `http://localhost:5173` in your browser.
@@ -200,7 +221,13 @@ npm run lint
 npm run build
 ```
 
-## AWS Deployment
+## Deployment
+
+### Vercel and Neon (hosted demo)
+
+Every push to `main` runs lint, type-check, and build in GitHub Actions and then deploys to Vercel; pull requests get preview URLs. See [Vercel and Neon demo deployment](docs/deployment/vercel-neon.md) for setup, the required `VERCEL_TOKEN` secret, and the database scripts (`npm run db:migrate`, `npm run db:seed`).
+
+### AWS
 
 The `deployment/terraform/` directory provisions the AWS infrastructure, including a multi-AZ VPC foundation, Application Load Balancer, ECS Fargate services, Amazon RDS for PostgreSQL, Amazon ElastiCache for Redis, SQS queues and DLQs, private S3 storage, CloudFront distribution, ECR repositories, Secrets Manager, least-privilege IAM roles, and CloudWatch monitoring.
 
@@ -215,6 +242,7 @@ Review [AWS Deployment](docs/deployment/aws-deployment.md) before provisioning t
 - [Reliability and Concurrency](docs/architecture/reliability-and-concurrency.md)
 - [Architecture Decisions](docs/architecture/decisions/README.md)
 - [AWS Deployment](docs/deployment/aws-deployment.md)
+- [Vercel and Neon Demo Deployment](docs/deployment/vercel-neon.md)
 - [Engineering Case Study](docs/portfolio/engineering-case-study.md)
 - [Roadmap](docs/roadmap.md)
 - [Contributing Guide](CONTRIBUTING.md)
