@@ -30,17 +30,17 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  background: #ffffff;
-  border-color: rgba(151, 7, 71, 0.2);
+  background: var(--bg-glass-card);
+  border-color: rgba(0, 155, 77, 0.36);
 }
 
 .profile-card--identity h2 {
-  color: #970747;
+  color: var(--color-heading);
 }
 
 .profile-card--identity p:last-child {
   margin-bottom: 0;
-  color: #6e344d;
+  color: var(--color-muted);
 }
 
 .profile-avatar {
@@ -49,13 +49,13 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  background: #970747;
-  border: 1px solid rgba(151, 7, 71, 0.4);
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #009B4D 0%, #007A3D 100%);
+  border: 1px solid rgba(186, 255, 57, 0.55);
   border-radius: 16px;
   font-size: 1.05rem;
   font-weight: 700;
-  box-shadow: 0 12px 24px -10px rgba(151, 7, 71, 0.45);
+  box-shadow: 0 12px 24px -10px rgba(0, 155, 77, 0.45);
 }
 
 .profile-card__label {
@@ -81,9 +81,9 @@
   gap: 7px;
   margin-left: auto;
   padding: 0 12px;
-  color: #970747;
-  background: rgba(151, 7, 71, 0.1);
-  border: 1px solid rgba(151, 7, 71, 0.25);
+  color: var(--color-income);
+  background: var(--bg-income-soft);
+  border: 1px solid rgba(0, 155, 77, 0.34);
   border-radius: 999px;
   font-size: 0.73rem;
   font-weight: 700;

@@ -245,7 +245,7 @@ function NotificationsPage() {
 
           <div>
             <strong>{unreadNotificationCount}</strong>
-            <span>Unread notifications</span>
+            <span>Unread alerts</span>
           </div>
         </article>
 
@@ -256,7 +256,7 @@ function NotificationsPage() {
 
           <div>
             <strong>{warningCount}</strong>
-            <span>Warnings on this page</span>
+            <span>Warnings</span>
           </div>
         </article>
 
@@ -267,7 +267,7 @@ function NotificationsPage() {
 
           <div>
             <strong>{exceededCount}</strong>
-            <span>Exceeded on this page</span>
+            <span>Exceeded</span>
           </div>
         </article>
 
@@ -278,9 +278,7 @@ function NotificationsPage() {
 
           <div>
             <strong>{notificationPage.totalElements}</strong>
-            <span>
-              {unreadOnly ? 'Matching unread alerts' : 'Total alerts'}
-            </span>
+            <span>{unreadOnly ? 'Matching unread' : 'Total alerts'}</span>
           </div>
         </article>
       </section>

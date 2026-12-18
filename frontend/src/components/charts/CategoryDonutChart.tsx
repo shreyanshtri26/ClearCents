@@ -15,11 +15,11 @@ export interface CategoryDonutChartProps {
 
 const SLICE_COLORS = [
   '#BAFF39',
-  '#FFFFFF',
+  '#009B4D',
+  '#FFCC00',
+  '#EF4444',
+  '#FAF5E9',
   '#6E6E6E',
-  '#94D82D',
-  '#A1A1AA',
-  '#D4D4D8',
 ]
 
 interface DonutTooltipPayload {
@@ -49,9 +49,9 @@ function DonutTooltip({
   const share = totalExpenses > 0 ? (value / totalExpenses) * 100 : 0
 
   return (
-    <div className="rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2 text-xs shadow-2xl backdrop-blur-md">
-      <p className="font-semibold text-slate-100">{item.name}</p>
-      <p className="mt-0.5 tabular-nums text-emerald-300">
+    <div className="rounded-xl border border-[#6E6E6E]/40 bg-[#111113]/95 px-3 py-2 text-xs shadow-2xl backdrop-blur-md">
+      <p className="font-semibold text-[#FFFFFF]">{item.name}</p>
+      <p className="mt-0.5 tabular-nums text-[#BAFF39]">
         {formatCurrency(value, currency)} ({share.toFixed(1)}%)
       </p>
     </div>

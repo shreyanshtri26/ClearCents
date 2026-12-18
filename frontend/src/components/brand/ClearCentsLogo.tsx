@@ -43,7 +43,8 @@ export function ClearCentsLogo({
             y2="56"
           >
             <stop offset="0%" stopColor="#BAFF39" />
-            <stop offset="100%" stopColor="#84CC16" />
+            <stop offset="55%" stopColor="#009B4D" />
+            <stop offset="100%" stopColor="#FFCC00" />
           </linearGradient>
 
           <linearGradient

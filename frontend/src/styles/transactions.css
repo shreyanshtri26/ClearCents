@@ -67,7 +67,7 @@
 .transaction-filters input:focus,
 .transaction-textarea:focus {
   border-color: var(--color-emerald-400);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+  box-shadow: 0 0 0 3px rgba(186, 255, 57, 0.2);
 }
 
 .transaction-filters__actions {

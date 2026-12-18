@@ -49,22 +49,22 @@ function CashFlowTooltip({
   }
 
   return (
-    <div className="rounded-xl border border-white/15 bg-slate-900/90 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-md">
-      <p className="mb-1.5 font-semibold text-slate-100">{label}</p>
+    <div className="rounded-xl border border-[#6E6E6E]/40 bg-[#111113]/95 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-md">
+      <p className="mb-1.5 font-semibold text-[#FFFFFF]">{label}</p>
       <div className="grid gap-1">
         {payload.map((entry) => (
           <div
             className="flex items-center justify-between gap-4"
             key={entry.name}
           >
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <span className="inline-flex items-center gap-1.5 text-[#FAF5E9]/80">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
               {entry.name}
             </span>
-            <strong className="font-semibold tabular-nums text-slate-50">
+            <strong className="font-semibold tabular-nums text-[#FFFFFF]">
               {formatCurrency(Number(entry.value ?? 0), currency)}
             </strong>
           </div>
@@ -80,13 +80,13 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
   return (
     <div className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 text-xs text-[#A3A3A3]">
+        <div className="flex items-center gap-4 text-xs text-[var(--color-muted)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#BAFF39]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#009B4D]" />
             Income
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#6E6E6E]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
             Expenses
           </span>
         </div>
@@ -156,13 +156,13 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
               />
               <Bar
                 dataKey="income"
-                fill="#BAFF39"
+                fill="#009B4D"
                 name="Income"
                 radius={[6, 6, 0, 0]}
               />
               <Bar
                 dataKey="expenses"
-                fill="#6E6E6E"
+                fill="#EF4444"
                 name="Expenses"
                 radius={[6, 6, 0, 0]}
               />
@@ -174,12 +174,12 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
             >
               <defs>
                 <linearGradient id="incomeArea" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="5%" stopColor="#BAFF39" stopOpacity={0.34} />
-                  <stop offset="95%" stopColor="#BAFF39" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#009B4D" stopOpacity={0.36} />
+                  <stop offset="95%" stopColor="#009B4D" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="expenseArea" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="5%" stopColor="#6E6E6E" stopOpacity={0.34} />
-                  <stop offset="95%" stopColor="#6E6E6E" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#EF4444" stopOpacity={0.32} />
+                  <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
@@ -209,7 +209,7 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
                 dataKey="income"
                 fill="url(#incomeArea)"
                 name="Income"
-                stroke="#BAFF39"
+                stroke="#009B4D"
                 strokeWidth={2.2}
                 type="monotone"
               />
@@ -217,7 +217,7 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
                 dataKey="expenses"
                 fill="url(#expenseArea)"
                 name="Expenses"
-                stroke="#6E6E6E"
+                stroke="#EF4444"
                 strokeWidth={2.2}
                 type="monotone"
               />

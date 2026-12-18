@@ -139,10 +139,11 @@
   display: inline-grid;
   place-items: center;
   padding: 0 5px;
-  color: #ecfdf5;
-  background: var(--gradient-wealth-emerald);
+  color: #09090B;
+  background: #BAFF39;
   border-radius: 999px;
   font-size: 0.64rem;
+  font-weight: 700;
 }
 
 .notification-inline-error {
@@ -217,8 +218,8 @@
 }
 
 .notification-row--unread {
-  background: rgba(99, 102, 241, 0.08);
-  box-shadow: inset 3px 0 0 var(--color-emerald-400);
+  background: rgba(186, 255, 57, 0.07);
+  box-shadow: inset 3px 0 0 #BAFF39;
 }
 
 .notification-row--read {
@@ -334,12 +335,12 @@
 .notification-budget-progress__fill {
   height: 100%;
   display: block;
-  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+  background: linear-gradient(90deg, #E6B800 0%, #FFCC00 100%);
   border-radius: inherit;
 }
 
 .notification-budget-progress__fill--exceeded {
-  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  background: linear-gradient(90deg, #DC2626 0%, #EF4444 100%);
 }
 
 .notification-budget-progress small {

@@ -15,12 +15,12 @@ import type { SupportedCurrency } from '../types/auth'
 import { formatApiErrorMessage } from '../utils/formatters'
 
 const supportedCurrencies: SupportedCurrency[] = [
+  'INR',
   'USD',
   'EUR',
   'GBP',
   'CAD',
   'AUD',
-  'INR',
 ]
 
 function RegisterPage() {
@@ -29,7 +29,7 @@ function RegisterPage() {
 
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
-  const [currency, setCurrency] = useState<SupportedCurrency>('USD')
+  const [currency, setCurrency] = useState<SupportedCurrency>('INR')
   const [password, setPassword] = useState('')
   const [confirmedPassword, setConfirmedPassword] = useState('')
   const [errorMessage, setErrorMessage] = useState('')

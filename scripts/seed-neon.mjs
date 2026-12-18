@@ -692,16 +692,21 @@ try {
     budgetIds[spec.category] = Number(res.rows[0].id)
   }
 
+  let prevHousingBudgetId = null
   for (const spec of [
     { category: 'Housing', amount: 45000.0, threshold: 80 },
     { category: 'Groceries', amount: 15000.0, threshold: 80 },
     { category: 'Restaurants', amount: 8500.0, threshold: 80 },
   ]) {
-    await client.query(
+    const prevRes = await client.query(
       `INSERT INTO budget (user_id, category_id, budget_month, amount, warning_threshold_percentage)
-       VALUES ($1, $2, $3::date, $4, $5)`,
+       VALUES ($1, $2, $3::date, $4, $5)
+       RETURNING id`,
       [userId, catId(spec.category), prevMonthDate, spec.amount, spec.threshold],
     )
+    if (spec.category === 'Housing') {
+      prevHousingBudgetId = Number(prevRes.rows[0].id)
+    }
   }
 
   // 9. Seed Persistent Notifications matching WARNING (Housing), EXCEEDED (Restaurants), and 1 read alert
@@ -723,7 +728,7 @@ try {
        NULL
      ),
      (
-       $1, NULL, $3, $4, $9::date,
+       $1, $10, $3, $4, $9::date,
        'WARNING', 45000.00, 42000.00, 'INR',
        'Prior month Housing spending reached 93.3% of your budget threshold.',
        CURRENT_TIMESTAMP - INTERVAL '22 days'
@@ -738,6 +743,7 @@ try {
       catId('Restaurants'),
       insertedCurrentMonthTxIds.restaurants,
       prevMonthDate,
+      prevHousingBudgetId,
     ],
   )
 

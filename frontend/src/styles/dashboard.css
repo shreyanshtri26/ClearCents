@@ -27,7 +27,7 @@
 
 .dashboard-month-field input:focus {
   border-color: var(--color-emerald-400);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+  box-shadow: 0 0 0 3px rgba(186, 255, 57, 0.2);
 }
 
 .dashboard-feedback {
@@ -114,6 +114,7 @@
 
 .dashboard-list-row:hover {
   transform: translateX(3px);
+  background: var(--bg-hover);
 }
 
 .dashboard-list-row:last-child {
@@ -276,7 +277,7 @@
 .dashboard-breakdown-track span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #6366f1 0%, #34d399 100%);
+  background: linear-gradient(90deg, #009B4D 0%, #BAFF39 100%);
   border-radius: inherit;
   transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -359,15 +360,15 @@
 }
 
 .dashboard-budget-progress--on_track {
-  background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+  background: linear-gradient(90deg, #009B4D 0%, #00B854 50%, #BAFF39 100%);
 }
 
 .dashboard-budget-progress--warning {
-  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+  background: linear-gradient(90deg, #FFCC00 0%, #FFD633 50%, #FFE066 100%);
 }
 
 .dashboard-budget-progress--exceeded {
-  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  background: linear-gradient(90deg, #DC2626 0%, #EF4444 50%, #F87171 100%);
 }
 
 .dashboard-budget-details {

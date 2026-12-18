@@ -13,8 +13,8 @@
   background: var(--bg-glass-card);
   border: 1px solid var(--color-border);
   border-radius: 14px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow-card);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -23,7 +23,7 @@
 }
 
 .account-overview__item:hover {
-  border-color: var(--color-border-strong);
+  border-color: rgba(186, 255, 57, 0.4);
   transform: perspective(800px) translateY(-3px) rotateX(2deg);
   box-shadow: var(--shadow-card-hover);
 }
@@ -83,11 +83,11 @@
   align-items: center;
   gap: 22px;
   padding: 18px 22px;
-  color: #fffdf2;
-  background: #000000;
-  border: 1px solid rgba(0, 0, 0, 0.85);
+  color: var(--color-text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-card);
   transform-style: preserve-3d;
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -96,9 +96,9 @@
 }
 
 .account-row:hover {
-  border-color: #000000;
+  border-color: rgba(186, 255, 57, 0.5);
   transform: translateY(-2px);
-  box-shadow: 0 20px 38px -14px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .account-row__identity {
@@ -114,9 +114,9 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: #000000;
-  background: #fffdf2;
-  border: 1px solid rgba(255, 253, 242, 0.4);
+  color: var(--color-income);
+  background: var(--bg-income-soft);
+  border: 1px solid rgba(0, 155, 77, 0.3);
   border-radius: 11px;
 }
 
@@ -130,7 +130,7 @@
 .account-row__identity strong,
 .account-row__balance strong {
   overflow: hidden;
-  color: #ffffff;
+  color: var(--color-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -145,7 +145,7 @@
 
 .account-row__identity span,
 .account-row__balance span {
-  color: #a1a1aa;
+  color: var(--color-muted);
   font-size: 0.74rem;
 }
 
@@ -158,29 +158,29 @@
 }
 
 .status-badge--active {
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--color-income);
+  background: var(--bg-income-soft);
+  border: 1px solid rgba(0, 155, 77, 0.35);
 }
 
 .status-badge--closed {
-  color: #cbd5e1;
-  background: rgba(148, 163, 184, 0.18);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: var(--color-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--color-border);
 }
 
 .account-row__action {
   min-height: 38px;
   padding: 0 14px;
-  color: #fffdf2;
-  background: rgba(255, 253, 242, 0.1);
-  border-color: rgba(255, 253, 242, 0.24);
+  color: var(--color-heading);
+  background: var(--bg-subtle);
+  border-color: var(--color-border-strong);
 }
 
 .account-row__action:hover:not(:disabled) {
-  color: #000000;
-  background: #fffdf2;
-  border-color: #fffdf2;
+  color: #09090B;
+  background: #BAFF39;
+  border-color: #BAFF39;
 }
 
 .accounts-loading {
