@@ -222,33 +222,25 @@ function AppShell() {
         </nav>
 
         <div className="sidebar__footer">
-          {isGuest ? (
-            <Link
-              className="button button--primary guest-signin"
-              data-guest-allow
-              to="/login"
+          {!isGuest && (
+        <div className="user-summary">
+            <span className="user-summary__avatar">{initials}</span>
+
+            <span className="user-summary__details">
+              <strong>{user?.username}</strong>
+              <small>{user?.currency} base currency</small>
+            </span>
+
+            <button
+              aria-label="Sign out"
+              className="icon-button sidebar-logout"
+              onClick={() => void logout()}
+              title="Sign out"
+              type="button"
             >
-              Sign in
-            </Link>
-          ) : (
-          <div className="user-summary">
-              <span className="user-summary__avatar">{initials}</span>
-  
-              <span className="user-summary__details">
-                <strong>{user?.username}</strong>
-                <small>{user?.currency} base currency</small>
-              </span>
-  
-              <button
-                aria-label="Sign out"
-                className="icon-button sidebar-logout"
-                onClick={() => void logout()}
-                title="Sign out"
-                type="button"
-              >
-                <LogOut size={18} />
-              </button>
-            </div>
+              <LogOut size={18} />
+            </button>
+          </div>
           )}
         </div>
       </aside>
@@ -296,7 +288,7 @@ function AppShell() {
                 data-guest-allow
                 to="/login"
               >
-                Sign in
+                Log in
               </Link>
             ) : (
               <Button
@@ -405,9 +397,9 @@ function AppShell() {
 
       {toast && (
         <div className="guest-toast" role="status">
-          Please sign in to use ClearCents.
+          Please log in to use ClearCents.
           <Link data-guest-allow to="/login">
-            Sign in
+            Log in
           </Link>
         </div>
       )}
