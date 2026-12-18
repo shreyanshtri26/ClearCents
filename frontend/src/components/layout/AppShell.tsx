@@ -167,21 +167,6 @@ function AppShell() {
           </NavLink>
 
           <button
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="icon-button sidebar__toggle"
-            data-guest-allow
-            onClick={() => setSidebarCollapsed((current) => !current)}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            type="button"
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen size={19} />
-            ) : (
-              <PanelLeftClose size={19} />
-            )}
-          </button>
-
-          <button
             aria-label="Close navigation"
             className="icon-button sidebar__close"
             onClick={closeMenu}
@@ -262,6 +247,7 @@ function AppShell() {
                 sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
               }
               className="icon-button"
+              data-guest-allow
               onClick={() => setSidebarCollapsed((current) => !current)}
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               type="button"
