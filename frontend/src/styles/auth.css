@@ -458,3 +458,37 @@
     animation-duration: 1.5s;
   }
 }
+
+.demo-credentials {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  color: var(--color-text);
+  background: rgba(186, 255, 57, 0.1);
+  border: 1px dashed rgba(186, 255, 57, 0.6);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.demo-credentials p {
+  margin: 0 0 6px;
+}
+
+.demo-credentials code {
+  padding: 1px 6px;
+  color: var(--color-heading);
+  background: rgba(110, 110, 110, 0.25);
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.demo-credentials button {
+  margin-top: 4px;
+  padding: 6px 12px;
+  color: #09090b;
+  background: #baff39;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}

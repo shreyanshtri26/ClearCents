@@ -22,14 +22,9 @@ export function ProtectedRoute() {
     return <LoadingScreen />
   }
 
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location.pathname }}
-      />
-    )
+  // Signed-out visitors get a blurred, read-only dashboard preview (see AppShell).
+  if (!isAuthenticated && location.pathname !== '/dashboard') {
+    return <Navigate to="/dashboard" replace />
   }
 
   return <Outlet />

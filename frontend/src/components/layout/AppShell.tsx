@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import {
   Bell,
   FileUp,
@@ -17,7 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { notificationApi } from '../../services/notificationApi'
 import { ClearCentsLogo } from '../brand/ClearCentsLogo'
@@ -65,6 +66,21 @@ function AppShell() {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [transactionVersion, setTransactionVersion] = useState(0)
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
+  const isGuest = !user
+  const [toast, setToast] = useState(false)
+  const toastTimer = useRef<number | undefined>(undefined)
+
+  // Guests: block every click outside [data-guest-allow] and nudge to sign in.
+  const handleGuestClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!isGuest || (event.target as HTMLElement).closest('[data-guest-allow]')) {
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    setToast(true)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(false), 3500)
+  }
   const [unreadNotificationCount, setUnreadNotificationCount] =
     useState(0)
 
@@ -95,6 +111,9 @@ function AppShell() {
   }, [menuOpen])
 
   useEffect(() => {
+    if (isGuest) {
+      return
+    }
     let active = true
 
     notificationApi
@@ -116,7 +135,7 @@ function AppShell() {
       active = false
       window.clearInterval(intervalId)
     }
-  }, [refreshUnreadNotificationCount])
+  }, [refreshUnreadNotificationCount, isGuest])
 
   const closeMenu = () => {
     setMenuOpen(false)
@@ -133,7 +152,8 @@ function AppShell() {
 
   return (
     <div
-      className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''}`}
+      className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''} ${isGuest ? 'app-shell--guest' : ''}`}
+      onClickCapture={handleGuestClick}
     >
       <aside className={`sidebar ${menuOpen ? 'sidebar--open' : ''}`}>
         <div className="sidebar__header">
@@ -149,6 +169,7 @@ function AppShell() {
           <button
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="icon-button sidebar__toggle"
+            data-guest-allow
             onClick={() => setSidebarCollapsed((current) => !current)}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             type="button"
@@ -201,24 +222,34 @@ function AppShell() {
         </nav>
 
         <div className="sidebar__footer">
-          <div className="user-summary">
-            <span className="user-summary__avatar">{initials}</span>
-
-            <span className="user-summary__details">
-              <strong>{user?.username}</strong>
-              <small>{user?.currency} base currency</small>
-            </span>
-
-            <button
-              aria-label="Sign out"
-              className="icon-button sidebar-logout"
-              onClick={() => void logout()}
-              title="Sign out"
-              type="button"
+          {isGuest ? (
+            <Link
+              className="button button--primary guest-signin"
+              data-guest-allow
+              to="/login"
             >
-              <LogOut size={18} />
-            </button>
-          </div>
+              Sign in
+            </Link>
+          ) : (
+          <div className="user-summary">
+              <span className="user-summary__avatar">{initials}</span>
+  
+              <span className="user-summary__details">
+                <strong>{user?.username}</strong>
+                <small>{user?.currency} base currency</small>
+              </span>
+  
+              <button
+                aria-label="Sign out"
+                className="icon-button sidebar-logout"
+                onClick={() => void logout()}
+                title="Sign out"
+                type="button"
+              >
+                <LogOut size={18} />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -259,20 +290,31 @@ function AppShell() {
           </div>
 
           <div className="top-bar__right">
-            <Button
-              className="top-bar__cta"
-              icon={<Plus size={16} />}
-              onClick={() => setQuickAddOpen(true)}
-              variant="primary"
-            >
-              Add Transaction
-            </Button>
+            {isGuest ? (
+              <Link
+                className="button button--primary top-bar__cta"
+                data-guest-allow
+                to="/login"
+              >
+                Sign in
+              </Link>
+            ) : (
+              <Button
+                className="top-bar__cta"
+                icon={<Plus size={16} />}
+                onClick={() => setQuickAddOpen(true)}
+                variant="primary"
+              >
+                Add Transaction
+              </Button>
+            )}
 
             <button
               aria-label={
                 theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
               }
               className="icon-button top-bar__theme-toggle"
+              data-guest-allow
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
               type="button"
@@ -360,6 +402,15 @@ function AppShell() {
           <Outlet context={outletContext} />
         </main>
       </div>
+
+      {toast && (
+        <div className="guest-toast" role="status">
+          Please sign in to use ClearCents.
+          <Link data-guest-allow to="/login">
+            Sign in
+          </Link>
+        </div>
+      )}
 
       <AddTransactionModal
         onClose={() => setQuickAddOpen(false)}

@@ -62,6 +62,26 @@ function LoginPage() {
         </div>
       )}
 
+      <div className="demo-credentials">
+        <p>
+          <strong>Portfolio project.</strong> Use the demo account to explore:
+        </p>
+        <p>
+          Username: <code>demo</code> (or <code>demo@clearcents.app</code>)
+          <br />
+          Password: <code>ClearCents#2026</code>
+        </p>
+        <button
+          onClick={() => {
+            setUsername('demo')
+            setPassword('ClearCents#2026')
+          }}
+          type="button"
+        >
+          Fill demo credentials
+        </button>
+      </div>
+
       <form className="auth-form" onSubmit={handleSubmit}>
         <label className="form-field">
           <span>Username</span>

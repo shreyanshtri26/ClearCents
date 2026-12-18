@@ -12,7 +12,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { ClearCentsLogo } from '../components/brand/ClearCentsLogo'
@@ -47,6 +47,7 @@ import type {
   ProcessingStatus,
 } from '../types/transaction'
 import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
+import { getGuestDashboardData } from '../utils/guestSample'
 
 interface DashboardData {
   accounts: FinancialAccount[]
@@ -173,14 +174,25 @@ function DashboardPage() {
   const { transactionVersion, openQuickAddTransaction } = useAppShell()
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth)
   const [reloadKey, setReloadKey] = useState(0)
-  const [dashboardData, setDashboardData] =
-    useState<DashboardData | null>(null)
+  const [fetchedData, setDashboardData] = useState<DashboardData | null>(null)
+  const guestData = useMemo(
+    () =>
+      user
+        ? null
+        : getGuestDashboardData(selectedMonth, getTrailingMonths(selectedMonth, 6)),
+    [user, selectedMonth],
+  )
+  const dashboardData = guestData ?? fetchedData
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
     const trailingMonths = getTrailingMonths(selectedMonth, 6)
+
+    if (!user) {
+      return
+    }
 
     Promise.all([
       getAllAccounts(),
@@ -253,7 +265,7 @@ function DashboardPage() {
     return () => {
       active = false
     }
-  }, [selectedMonth, reloadKey, transactionVersion])
+  }, [selectedMonth, reloadKey, transactionVersion, user])
 
   function handleMonthChange(event: ChangeEvent<HTMLInputElement>) {
     setSelectedMonth(event.target.value)
@@ -273,7 +285,7 @@ function DashboardPage() {
         <header className="page-heading">
           <div>
             <p className="eyebrow">Executive overview</p>
-            <h1>Welcome back, {user?.username}</h1>
+            <h1>Welcome back, {user?.username ?? 'guest'}</h1>
             <p className="page-heading__description">
               Loading your latest financial overview.
             </p>
@@ -295,7 +307,7 @@ function DashboardPage() {
         <header className="page-heading">
           <div>
             <p className="eyebrow">Executive overview</p>
-            <h1>Welcome back, {user?.username}</h1>
+            <h1>Welcome back, {user?.username ?? 'guest'}</h1>
             <p className="page-heading__description">
               Your financial overview is temporarily unavailable.
             </p>
@@ -444,7 +456,7 @@ function DashboardPage() {
       <header className="page-heading dashboard-heading">
         <div>
           <p className="eyebrow">Executive overview</p>
-          <h1>Welcome back, {user?.username}</h1>
+          <h1>Welcome back, {user?.username ?? 'guest'}</h1>
           <p className="page-heading__description">
             Monitor net balances, cash flow velocity, and category budgets for{' '}
             {formatMonth(selectedMonth)}.
