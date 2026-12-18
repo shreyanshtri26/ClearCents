@@ -4,8 +4,6 @@ ClearCents is an event-driven personal finance platform built with Java 25 and S
 
 ClearCents enables users to manage financial accounts, record and categorize transactions, import CSV statements at scale, track monthly category budgets, inspect spending summaries, and receive persistent budget notifications. A lightweight React and TypeScript reference client is included to exercise the API workflows.
 
-![ClearCents dashboard showing account balances, monthly summaries, categorized transactions, budgets, and notifications](docs/images/clearcents-dashboard.png)
-
 ## Core Capabilities
 
 ### Security and Identity
