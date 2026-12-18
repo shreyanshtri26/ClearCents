@@ -56,6 +56,26 @@ Both services share one PostgreSQL database to keep multi-entity financial invar
 
 For component details and data flows, see the [Architecture Overview](docs/architecture/overview.md).
 
+## Screenshots
+
+Signed-in views of each sidebar screen, using the seeded demo account (`demo` / `ClearCents#2026`).
+
+| Dashboard | Accounts |
+| --- | --- |
+| ![Dashboard](docs/images/screens/dashboard.jpg) | ![Accounts](docs/images/screens/accounts.jpg) |
+
+| Transactions | Budgets |
+| --- | --- |
+| ![Transactions](docs/images/screens/transactions.jpg) | ![Budgets](docs/images/screens/budgets.jpg) |
+
+| CSV imports | Alerts |
+| --- | --- |
+| ![CSV imports](docs/images/screens/csv-imports.jpg) | ![Alerts](docs/images/screens/alerts.jpg) |
+
+| Profile |
+| --- |
+| ![Profile](docs/images/screens/profile.jpg) |
+
 ### Reliability and Concurrency Model
 
 ClearCents treats at-least-once delivery, duplicate messages, worker crashes, and concurrent updates as expected operating conditions:
