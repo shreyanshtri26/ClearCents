@@ -5,9 +5,9 @@
   place-items: center;
   margin-left: auto;
   padding: 0 6px;
-  color: #ecfdf5;
-  background: var(--gradient-wealth-emerald);
-  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #09090b;
+  background: #baff39;
+  border: 1px solid rgba(186, 255, 57, 0.7);
   border-radius: 999px;
   font-size: 0.65rem;
   font-weight: 700;
@@ -15,8 +15,8 @@
 }
 
 .navigation-link--active .notification-navigation-badge {
-  color: #ffffff;
-  background: rgba(16, 185, 129, 0.35);
+  color: #09090b;
+  background: #baff39;
 }
 
 .mobile-notification-link {
@@ -32,8 +32,8 @@
   display: grid;
   place-items: center;
   padding: 0 4px;
-  color: #ffffff;
-  background: #e11d48;
+  color: #09090b;
+  background: #baff39;
   border: 2px solid var(--color-background);
   border-radius: 999px;
   font-size: 0.55rem;

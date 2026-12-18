@@ -14,9 +14,8 @@ export function ClearCentsLogo({
   wordmarkClassName,
 }: ClearCentsLogoProps) {
   const idPrefix = useId().replace(/:/g, '')
-  const emeraldId = `${idPrefix}-emerald`
-  const goldId = `${idPrefix}-gold`
-  const goldRimId = `${idPrefix}-gold-rim`
+  const coreId = `${idPrefix}-core`
+  const voltId = `${idPrefix}-volt`
   const sheenId = `${idPrefix}-sheen`
 
   return (
@@ -37,41 +36,26 @@ export function ClearCentsLogo({
         <defs>
           <linearGradient
             gradientUnits="userSpaceOnUse"
-            id={goldRimId}
+            id={voltId}
             x1="10"
             x2="54"
             y1="8"
             y2="56"
           >
-            <stop offset="0%" stopColor="#FDE68A" />
-            <stop offset="45%" stopColor="#D97706" />
-            <stop offset="100%" stopColor="#92400E" />
+            <stop offset="0%" stopColor="#BAFF39" />
+            <stop offset="100%" stopColor="#84CC16" />
           </linearGradient>
 
           <linearGradient
             gradientUnits="userSpaceOnUse"
-            id={emeraldId}
+            id={coreId}
             x1="14"
             x2="50"
             y1="10"
             y2="54"
           >
-            <stop offset="0%" stopColor="#059669" />
-            <stop offset="55%" stopColor="#064E3B" />
-            <stop offset="100%" stopColor="#022C22" />
-          </linearGradient>
-
-          <linearGradient
-            gradientUnits="userSpaceOnUse"
-            id={goldId}
-            x1="22"
-            x2="42"
-            y1="18"
-            y2="46"
-          >
-            <stop offset="0%" stopColor="#FEF3C7" />
-            <stop offset="50%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#B45309" />
+            <stop offset="0%" stopColor="#1C1C1F" />
+            <stop offset="100%" stopColor="#09090B" />
           </linearGradient>
 
           <linearGradient
@@ -82,46 +66,46 @@ export function ClearCentsLogo({
             y1="6"
             y2="44"
           >
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
-            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.03" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+            <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.02" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* Precision brushed-gold outer rim */}
-        <circle cx="32" cy="32" fill={`url(#${goldRimId})`} r="29" />
+        {/* Volt yellow-green precision outer rim */}
+        <circle cx="32" cy="32" fill={`url(#${voltId})`} r="29" />
 
-        {/* Deep obsidian-emerald coin face */}
-        <circle cx="32" cy="32" fill={`url(#${emeraldId})`} r="26.8" />
+        {/* Matte obsidian coin core */}
+        <circle cx="32" cy="32" fill={`url(#${coreId})`} r="26.5" />
 
-        {/* Concentric hairline inner rings */}
+        {/* Dim grey concentric hairline rings */}
         <circle
           cx="32"
           cy="32"
-          r="23.5"
-          stroke={`url(#${goldId})`}
-          strokeOpacity="0.55"
-          strokeWidth="0.9"
+          r="23.2"
+          stroke="#6E6E6E"
+          strokeOpacity="0.6"
+          strokeWidth="1"
         />
         <circle
           cx="32"
           cy="32"
-          r="20.2"
-          stroke="#A7F3D0"
-          strokeOpacity="0.18"
+          r="19.8"
+          stroke="#FFFFFF"
+          strokeOpacity="0.12"
           strokeWidth="0.75"
         />
 
-        {/* Engraved architectural "C" monogram */}
+        {/* Crisp #BAFF39 architectural "C" monogram */}
         <path
           d="M39.8 23.8C37.8 21.6 35.1 20.4 32 20.4C25.7 20.4 20.8 25.4 20.8 32C20.8 38.6 25.7 43.6 32 43.6C35.2 43.6 38 42.3 40 40"
-          stroke={`url(#${goldId})`}
+          stroke="#BAFF39"
           strokeLinecap="round"
           strokeWidth="3.6"
         />
         <path
           d="M32 16.8V20.2M32 43.8V47.2"
-          stroke={`url(#${goldId})`}
+          stroke="#BAFF39"
           strokeLinecap="round"
           strokeWidth="1.75"
         />
@@ -136,13 +120,13 @@ export function ClearCentsLogo({
       {showWordmark && (
         <span
           className={[
-            'font-sans text-[1.15rem] font-semibold tracking-[-0.025em] text-slate-50',
+            'font-sans text-[1.15rem] font-semibold tracking-[-0.025em] text-[#FFFFFF]',
             wordmarkClassName,
           ]
             .filter(Boolean)
             .join(' ')}
         >
-          Clear<span className="text-emerald-400">Cents</span>
+          Clear<span className="text-[#BAFF39]">Cents</span>
         </span>
       )}
     </span>

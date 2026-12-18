@@ -14,12 +14,12 @@ export interface CategoryDonutChartProps {
 }
 
 const SLICE_COLORS = [
-  '#10B981',
-  '#6366F1',
-  '#F59E0B',
-  '#38BDF8',
-  '#F43F5E',
-  '#A78BFA',
+  '#BAFF39',
+  '#FFFFFF',
+  '#6E6E6E',
+  '#94D82D',
+  '#A1A1AA',
+  '#D4D4D8',
 ]
 
 interface DonutTooltipPayload {
@@ -123,7 +123,7 @@ export function CategoryDonutChart({
               className="flex items-center justify-between gap-3 text-xs"
               key={slice.id}
             >
-              <span className="inline-flex min-w-0 items-center gap-2 text-slate-300">
+              <span className="inline-flex min-w-0 items-center gap-2 text-[var(--color-text)]">
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{
@@ -134,7 +134,7 @@ export function CategoryDonutChart({
                 <span className="truncate">{slice.name}</span>
               </span>
 
-              <span className="shrink-0 font-semibold tabular-nums text-slate-100">
+              <span className="shrink-0 font-semibold tabular-nums text-[var(--color-heading)]">
                 {share.toFixed(1)}%
               </span>
             </div>

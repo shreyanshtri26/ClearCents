@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck, WalletCards, Workflow } from 'lucide-react'
+import { ShieldCheck, WalletCards, Workflow } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import { ClearCentsLogo } from '../brand/ClearCentsLogo'
 
@@ -11,49 +11,49 @@ function AuthLayout() {
         </Link>
 
         <div className="auth-panel__content">
-          <div className="auth-badge-row">
-            <span className="auth-status-pill">
-              <Lock size={12} />
-              <span>Private Ledger</span>
-            </span>
-            <span className="auth-status-meta">
-              USD · EUR · GBP · CAD · AUD · INR
-            </span>
-          </div>
-
           <h1>Clarity across every account, budget, and transaction.</h1>
           <p>
-            ClearCents pairs an ACID PostgreSQL ledger with asynchronous worker
-            categorization, real-time budget thresholds, and batch CSV imports.
+            Track balances across all your accounts, organize spending
+            automatically, monitor monthly budgets, and stay ahead with timely
+            alerts.
           </p>
 
           <ul className="auth-benefits">
             <li>
               <WalletCards size={18} />
               <div>
-                <strong>Unified account balances</strong>
-                <span>Pessimistic locking on balances and atomic outbox commits.</span>
+                <strong>Unified account tracking</strong>
+                <span>
+                  Monitor checking, savings, credit card, and cash balances in
+                  one workspace.
+                </span>
               </div>
             </li>
             <li>
               <Workflow size={18} />
               <div>
-                <strong>Automated categorization &amp; batch imports</strong>
-                <span>Restartable Spring Batch pipelines with rejected-row recovery.</span>
+                <strong>Smart categorization &amp; CSV imports</strong>
+                <span>
+                  Upload bank statements in bulk and automatically classify
+                  every transaction.
+                </span>
               </div>
             </li>
             <li>
               <ShieldCheck size={18} />
               <div>
-                <strong>Institutional security controls</strong>
-                <span>Rotating SHA-256 refresh tokens and Redis rate limiting.</span>
+                <strong>Budgets &amp; spending alerts</strong>
+                <span>
+                  Set monthly category limits and receive instant warnings
+                  before overspending.
+                </span>
               </div>
             </li>
           </ul>
         </div>
 
         <p className="auth-panel__footer">
-          ClearCents Financial Platform · Event-Driven Architecture
+          ClearCents · Personal Finance &amp; Budgeting
         </p>
       </section>
 

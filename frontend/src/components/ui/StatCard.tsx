@@ -68,7 +68,7 @@ export function StatCard({
                 cy="22"
                 fill="none"
                 r={radius}
-                stroke="rgba(148, 163, 184, 0.22)"
+                stroke="rgba(110, 110, 110, 0.3)"
                 strokeWidth="4"
               />
               <circle
@@ -76,7 +76,7 @@ export function StatCard({
                 cy="22"
                 fill="none"
                 r={radius}
-                stroke="#10B981"
+                stroke="#BAFF39"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="round"

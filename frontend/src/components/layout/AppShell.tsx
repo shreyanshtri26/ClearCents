@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { notificationApi } from '../../services/notificationApi'
 import { ClearCentsLogo } from '../brand/ClearCentsLogo'
@@ -58,8 +58,31 @@ function getInitialTheme(): ThemeMode {
   return stored === 'light' ? 'light' : 'dark'
 }
 
+function getRouteTheme(pathname: string): 'volt' | 'cream' | 'berry' {
+  if (
+    pathname.startsWith('/accounts') ||
+    pathname.startsWith('/transactions') ||
+    pathname.startsWith('/imports')
+  ) {
+    return 'cream'
+  }
+
+  if (
+    pathname.startsWith('/budgets') ||
+    pathname.startsWith('/alerts') ||
+    pathname.startsWith('/notifications') ||
+    pathname.startsWith('/profile')
+  ) {
+    return 'berry'
+  }
+
+  return 'volt'
+}
+
 function AppShell() {
   const { user, logout } = useAuth()
+  const location = useLocation()
+  const routeTheme = getRouteTheme(location.pathname)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
@@ -233,7 +256,7 @@ function AppShell() {
         />
       )}
 
-      <div className="app-body">
+      <div className="app-body" data-route-theme={routeTheme}>
         <header className="top-bar">
           <div className="top-bar__left">
             <button

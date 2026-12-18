@@ -426,7 +426,9 @@ function ImportsPage() {
       key: 'id',
       header: 'Import ID',
       render: (job) => (
-        <strong className="tabular-nums text-slate-100">#{job.id}</strong>
+        <strong className="tabular-nums text-[var(--color-heading)]">
+          #{job.id}
+        </strong>
       ),
     },
     {
@@ -434,10 +436,10 @@ function ImportsPage() {
       header: 'File & Account',
       render: (job) => (
         <div className="min-w-0">
-          <strong className="block truncate text-sm text-slate-100">
+          <strong className="block truncate text-sm text-[var(--color-heading)]">
             {job.originalFileName}
           </strong>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--color-muted)]">
             {job.accountName} · {formatFileSize(job.fileSizeBytes)}
           </span>
         </div>
@@ -460,7 +462,7 @@ function ImportsPage() {
       header: 'Rows (Total / Proc / Skip)',
       align: 'right',
       render: (job) => (
-        <span className="tabular-nums text-xs text-slate-200">
+        <span className="tabular-nums text-xs text-[var(--color-text)]">
           {count(job.totalRows)} / {count(job.processedRows)} /{' '}
           {count(job.skippedRows)}
         </span>

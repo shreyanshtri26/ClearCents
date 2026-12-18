@@ -17,12 +17,6 @@ export type { GlassCardProps } from './GlassCard'
 export { Modal } from './Modal'
 export type { ModalProps } from './Modal'
 
-export { SpendingBarChart } from './SpendingBarChart'
-export type {
-  SpendingBarChartItem,
-  SpendingBarChartProps,
-} from './SpendingBarChart'
-
 export { StatCard } from './StatCard'
 export type { StatCardProps, StatCardTone } from './StatCard'
 

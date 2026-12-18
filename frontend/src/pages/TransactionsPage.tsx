@@ -358,7 +358,7 @@ function TransactionsPage() {
         <div className="transaction-row__metadata">
           <span>{transaction.accountName}</span>
           <button
-            className="mt-1 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-indigo-400/25 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300 transition hover:border-emerald-400/50 hover:text-emerald-300"
+            className="mt-1 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-heading)] transition hover:opacity-80"
             onClick={() => void openTransactionDetails(transaction.id)}
             title="Click to override category"
             type="button"

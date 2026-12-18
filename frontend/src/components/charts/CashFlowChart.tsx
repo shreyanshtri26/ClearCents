@@ -80,27 +80,27 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
   return (
     <div className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 text-xs text-slate-400">
+        <div className="flex items-center gap-4 text-xs text-[#A3A3A3]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#BAFF39]" />
             Income
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#6E6E6E]" />
             Expenses
           </span>
         </div>
 
         <div
           aria-label="Chart visualization mode"
-          className="inline-flex rounded-lg border border-white/10 bg-slate-900/60 p-0.5 text-xs"
+          className="inline-flex rounded-lg border border-white/10 bg-[#141416] p-0.5 text-xs"
           role="group"
         >
           <button
             className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition ${
               chartMode === 'bar'
-                ? 'bg-emerald-950/90 text-emerald-300'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#BAFF39] text-[#09090B]'
+                : 'text-[#6E6E6E] hover:text-white'
             }`}
             onClick={() => setChartMode('bar')}
             type="button"
@@ -110,8 +110,8 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
           <button
             className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition ${
               chartMode === 'area'
-                ? 'bg-emerald-950/90 text-emerald-300'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#BAFF39] text-[#09090B]'
+                : 'text-[#6E6E6E] hover:text-white'
             }`}
             onClick={() => setChartMode('area')}
             type="button"
@@ -156,13 +156,13 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
               />
               <Bar
                 dataKey="income"
-                fill="#10B981"
+                fill="#BAFF39"
                 name="Income"
                 radius={[6, 6, 0, 0]}
               />
               <Bar
                 dataKey="expenses"
-                fill="#F43F5E"
+                fill="#6E6E6E"
                 name="Expenses"
                 radius={[6, 6, 0, 0]}
               />
@@ -174,28 +174,28 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
             >
               <defs>
                 <linearGradient id="incomeArea" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.38} />
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#BAFF39" stopOpacity={0.34} />
+                  <stop offset="95%" stopColor="#BAFF39" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="expenseArea" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.34} />
-                  <stop offset="95%" stopColor="#F43F5E" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#6E6E6E" stopOpacity={0.34} />
+                  <stop offset="95%" stopColor="#6E6E6E" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
-                stroke="rgba(148, 163, 184, 0.12)"
+                stroke="rgba(110, 110, 110, 0.2)"
                 strokeDasharray="3 3"
                 vertical={false}
               />
               <XAxis
                 axisLine={false}
                 dataKey="label"
-                tick={{ fill: '#94A3B8', fontSize: 12 }}
+                tick={{ fill: '#6E6E6E', fontSize: 12 }}
                 tickLine={false}
               />
               <YAxis
                 axisLine={false}
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                tick={{ fill: '#6E6E6E', fontSize: 11 }}
                 tickFormatter={(value: number) =>
                   new Intl.NumberFormat(undefined, {
                     notation: 'compact',
@@ -209,7 +209,7 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
                 dataKey="income"
                 fill="url(#incomeArea)"
                 name="Income"
-                stroke="#10B981"
+                stroke="#BAFF39"
                 strokeWidth={2.2}
                 type="monotone"
               />
@@ -217,7 +217,7 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
                 dataKey="expenses"
                 fill="url(#expenseArea)"
                 name="Expenses"
-                stroke="#F43F5E"
+                stroke="#6E6E6E"
                 strokeWidth={2.2}
                 type="monotone"
               />

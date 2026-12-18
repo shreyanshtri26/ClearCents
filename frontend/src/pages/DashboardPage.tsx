@@ -374,7 +374,7 @@ function DashboardPage() {
       key: 'date',
       header: 'Date',
       render: (transaction) => (
-        <span className="whitespace-nowrap text-xs text-slate-400">
+        <span className="whitespace-nowrap text-xs text-[var(--color-muted)]">
           {formatDate(transaction.transactionDate)}
         </span>
       ),
@@ -384,10 +384,10 @@ function DashboardPage() {
       header: 'Merchant / Description',
       render: (transaction) => (
         <div className="min-w-0">
-          <strong className="block truncate text-sm font-semibold text-slate-100">
+          <strong className="block truncate text-sm font-semibold text-[var(--color-heading)]">
             {getTransactionLabel(transaction)}
           </strong>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--color-muted)]">
             {transaction.accountName}
           </span>
         </div>
@@ -567,7 +567,7 @@ function DashboardPage() {
 
         <GlassCard
           headerAction={
-            <span className="text-xs font-semibold tabular-nums text-slate-300">
+            <span className="text-xs font-semibold tabular-nums text-[var(--color-heading)]">
               {formatCurrency(
                 categorySpending.totalExpenses,
                 categorySpending.currency,
