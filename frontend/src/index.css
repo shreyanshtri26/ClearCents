@@ -398,7 +398,7 @@ a:focus-visible {
   border: 1px solid rgba(16, 185, 129, 0.28);
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -457,7 +457,7 @@ a:focus-visible {
   align-items: center;
   gap: 11px;
   font-size: 1.24rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
@@ -490,7 +490,7 @@ a:focus-visible {
   margin: 0 12px 10px;
   color: #94a3b8;
   font-size: 0.7rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -506,7 +506,7 @@ a:focus-visible {
   border: 1px solid transparent;
   border-radius: 10px;
   font-size: 0.92rem;
-  font-weight: 560;
+  font-weight: 500;
   transition:
     color 160ms ease,
     background 160ms ease,
@@ -555,7 +555,7 @@ a:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9px;
   font-size: 0.78rem;
-  font-weight: 620;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background 160ms ease,
@@ -587,7 +587,7 @@ a:focus-visible {
   border: 1px solid rgba(52, 211, 153, 0.38);
   border-radius: 50%;
   font-size: 0.78rem;
-  font-weight: 760;
+  font-weight: 700;
 }
 
 .user-summary__details {
@@ -642,7 +642,7 @@ a:focus-visible {
   margin-bottom: 8px;
   color: var(--color-emerald-400);
   font-size: 0.74rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -685,7 +685,7 @@ a:focus-visible {
   border: 1px solid transparent;
   border-radius: 10px;
   font-size: 0.87rem;
-  font-weight: 660;
+  font-weight: 600;
   cursor: pointer;
   transform-style: preserve-3d;
   transition:
@@ -805,8 +805,8 @@ a:focus-visible {
 }
 
 .summary-card:hover {
-  border-color: var(--color-border-strong);
-  transform: perspective(900px) translateY(-5px) rotateX(2deg) rotateY(-1.2deg);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -894,7 +894,7 @@ a:focus-visible {
   margin-bottom: 8px;
   color: var(--color-muted);
   font-size: 0.83rem;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .summary-card__value {
@@ -957,7 +957,7 @@ a:focus-visible {
   gap: 5px;
   color: var(--color-indigo-400);
   font-size: 0.8rem;
-  font-weight: 680;
+  font-weight: 600;
   transition:
     color 150ms ease,
     transform 180ms ease;
@@ -1216,7 +1216,7 @@ a:focus-visible {
   padding: 5px 10px;
   border-radius: 999px;
   font-size: 0.68rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -1292,7 +1292,7 @@ a:focus-visible {
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--color-border);
   font-size: 0.7rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;

@@ -120,7 +120,7 @@
   background: transparent;
   border-radius: 7px;
   font-size: 0.76rem;
-  font-weight: 680;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color 150ms ease,
@@ -273,7 +273,7 @@
   padding: 5px 8px;
   border-radius: 999px;
   font-size: 0.65rem;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .notification-type--warning {
@@ -374,7 +374,7 @@
   gap: 6px;
   color: var(--color-income);
   font-size: 0.75rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .notification-spinner {

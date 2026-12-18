@@ -20,7 +20,7 @@
   gap: 6px 8px;
   color: var(--color-heading);
   font-size: 0.76rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .budget-month-form label svg {
@@ -248,7 +248,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   font-size: 0.67rem;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .budget-status--on_track {

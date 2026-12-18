@@ -1,4 +1,4 @@
-import { ShieldCheck, WalletCards, Workflow } from 'lucide-react'
+import { Lock, ShieldCheck, WalletCards, Workflow } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import { ClearCentsLogo } from '../brand/ClearCentsLogo'
 
@@ -7,43 +7,59 @@ function AuthLayout() {
     <div className="auth-page">
       <section className="auth-panel">
         <Link className="auth-panel__brand" to="/">
-          <ClearCentsLogo size={42} />
+          <ClearCentsLogo size={36} />
         </Link>
 
         <div className="auth-panel__content">
-          <p className="eyebrow auth-panel__eyebrow">
-            Institutional Personal Finance
-          </p>
-          <h1>Understand where your money is going.</h1>
+          <div className="auth-badge-row">
+            <span className="auth-status-pill">
+              <Lock size={12} />
+              <span>Private Ledger</span>
+            </span>
+            <span className="auth-status-meta">
+              USD · EUR · GBP · CAD · AUD · INR
+            </span>
+          </div>
+
+          <h1>Clarity across every account, budget, and transaction.</h1>
           <p>
-            Track accounts, process transactions asynchronously, monitor monthly
-            budgets, and receive persistent spending alerts.
+            ClearCents pairs an ACID PostgreSQL ledger with asynchronous worker
+            categorization, real-time budget thresholds, and batch CSV imports.
           </p>
 
           <ul className="auth-benefits">
             <li>
-              <WalletCards size={20} />
-              <span>Keep account balances and transactions synchronized.</span>
+              <WalletCards size={18} />
+              <div>
+                <strong>Unified account balances</strong>
+                <span>Pessimistic locking on balances and atomic outbox commits.</span>
+              </div>
             </li>
             <li>
-              <Workflow size={20} />
-              <span>Process manual entries and large CSV imports cleanly.</span>
+              <Workflow size={18} />
+              <div>
+                <strong>Automated categorization &amp; batch imports</strong>
+                <span>Restartable Spring Batch pipelines with rejected-row recovery.</span>
+              </div>
             </li>
             <li>
-              <ShieldCheck size={20} />
-              <span>Secure access with rotating refresh tokens and rate limits.</span>
+              <ShieldCheck size={18} />
+              <div>
+                <strong>Institutional security controls</strong>
+                <span>Rotating SHA-256 refresh tokens and Redis rate limiting.</span>
+              </div>
             </li>
           </ul>
         </div>
 
         <p className="auth-panel__footer">
-          ClearCents · Event-driven personal finance platform.
+          ClearCents Financial Platform · Event-Driven Architecture
         </p>
       </section>
 
       <section className="auth-form-area">
         <Link className="auth-mobile-brand" to="/">
-          <ClearCentsLogo size={36} />
+          <ClearCentsLogo size={32} />
         </Link>
 
         <Outlet />

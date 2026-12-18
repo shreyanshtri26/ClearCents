@@ -12,7 +12,7 @@
 .dashboard-month-field span {
   color: var(--color-muted);
   font-size: 0.7rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .dashboard-month-field input {
@@ -89,7 +89,7 @@
   padding: 0;
   color: var(--color-error-text);
   background: transparent;
-  font-weight: 720;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -185,7 +185,7 @@
 .dashboard-transaction-value span {
   color: var(--color-muted);
   font-size: 0.65rem;
-  font-weight: 680;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 
@@ -225,7 +225,7 @@
 .dashboard-breakdown__heading span {
   color: var(--color-muted);
   font-size: 0.8rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .dashboard-breakdown__heading strong {
@@ -333,7 +333,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   font-size: 0.65rem;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .dashboard-budget-status--on_track {
@@ -416,7 +416,7 @@
   position: relative;
   color: var(--color-heading);
   font-size: 0.65rem;
-  font-weight: 760;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -427,7 +427,7 @@
   padding: 4px 8px;
   border-radius: 999px;
   font-size: 0.68rem;
-  font-weight: 720;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 

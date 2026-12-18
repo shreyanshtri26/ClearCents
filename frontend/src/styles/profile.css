@@ -54,7 +54,7 @@
   border: 1px solid rgba(52, 211, 153, 0.4);
   border-radius: 16px;
   font-size: 1.05rem;
-  font-weight: 780;
+  font-weight: 700;
   box-shadow: 0 12px 28px -8px rgba(16, 185, 129, 0.5);
 }
 
@@ -62,7 +62,7 @@
   margin-bottom: 6px;
   color: var(--color-emerald-400);
   font-size: 0.72rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -86,7 +86,7 @@
   border: 1px solid rgba(165, 180, 252, 0.3);
   border-radius: 999px;
   font-size: 0.73rem;
-  font-weight: 760;
+  font-weight: 700;
 }
 
 .profile-card__header {
@@ -163,7 +163,7 @@
   gap: 8px;
   color: var(--color-text);
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .profile-details dt svg {
@@ -174,7 +174,7 @@
   margin: 8px 0 0;
   color: var(--color-heading);
   font-size: 0.94rem;
-  font-weight: 740;
+  font-weight: 700;
 }
 
 .profile-details small {

@@ -37,7 +37,7 @@
   gap: 7px;
   color: var(--color-heading);
   font-size: 0.72rem;
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .transaction-filters select,
@@ -161,7 +161,7 @@
 
 .transaction-row__metadata span {
   color: var(--color-text);
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .transaction-row__amount {
@@ -185,7 +185,7 @@
   padding: 4px 8px;
   border-radius: 999px;
   font-size: 0.66rem;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .transaction-status--processed {

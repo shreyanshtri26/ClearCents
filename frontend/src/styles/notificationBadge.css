@@ -10,7 +10,7 @@
   border: 1px solid rgba(52, 211, 153, 0.38);
   border-radius: 999px;
   font-size: 0.65rem;
-  font-weight: 780;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -37,6 +37,6 @@
   border: 2px solid var(--color-background);
   border-radius: 999px;
   font-size: 0.55rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }

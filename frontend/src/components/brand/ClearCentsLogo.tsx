@@ -8,7 +8,7 @@ export interface ClearCentsLogoProps {
 }
 
 export function ClearCentsLogo({
-  size = 40,
+  size = 36,
   showWordmark = true,
   className,
   wordmarkClassName,
@@ -21,13 +21,13 @@ export function ClearCentsLogo({
 
   return (
     <span
-      className={['inline-flex items-center gap-3 select-none', className]
+      className={['inline-flex items-center gap-2.5 select-none', className]
         .filter(Boolean)
         .join(' ')}
     >
       <svg
         aria-hidden="true"
-        className="shrink-0 drop-shadow-[0_8px_18px_rgba(16,185,129,0.35)]"
+        className="shrink-0"
         fill="none"
         height={size}
         viewBox="0 0 64 64"
@@ -38,98 +38,97 @@ export function ClearCentsLogo({
           <linearGradient
             gradientUnits="userSpaceOnUse"
             id={goldRimId}
-            x1="8"
-            x2="56"
+            x1="10"
+            x2="54"
             y1="8"
             y2="56"
           >
             <stop offset="0%" stopColor="#FDE68A" />
+            <stop offset="45%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#92400E" />
+          </linearGradient>
+
+          <linearGradient
+            gradientUnits="userSpaceOnUse"
+            id={emeraldId}
+            x1="14"
+            x2="50"
+            y1="10"
+            y2="54"
+          >
+            <stop offset="0%" stopColor="#059669" />
+            <stop offset="55%" stopColor="#064E3B" />
+            <stop offset="100%" stopColor="#022C22" />
+          </linearGradient>
+
+          <linearGradient
+            gradientUnits="userSpaceOnUse"
+            id={goldId}
+            x1="22"
+            x2="42"
+            y1="18"
+            y2="46"
+          >
+            <stop offset="0%" stopColor="#FEF3C7" />
             <stop offset="50%" stopColor="#F59E0B" />
             <stop offset="100%" stopColor="#B45309" />
           </linearGradient>
 
           <linearGradient
             gradientUnits="userSpaceOnUse"
-            id={emeraldId}
-            x1="12"
-            x2="52"
-            y1="10"
-            y2="54"
-          >
-            <stop offset="0%" stopColor="#10B981" />
-            <stop offset="55%" stopColor="#059669" />
-            <stop offset="100%" stopColor="#064E3B" />
-          </linearGradient>
-
-          <linearGradient
-            gradientUnits="userSpaceOnUse"
-            id={goldId}
-            x1="20"
-            x2="44"
-            y1="18"
-            y2="46"
-          >
-            <stop offset="0%" stopColor="#FDE68A" />
-            <stop offset="55%" stopColor="#FBBF24" />
-            <stop offset="100%" stopColor="#D97706" />
-          </linearGradient>
-
-          <linearGradient
-            gradientUnits="userSpaceOnUse"
             id={sheenId}
-            x1="10"
+            x1="8"
             x2="46"
-            y1="8"
+            y1="6"
             y2="44"
           >
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
-            <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.06" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.03" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* Outer brushed-gold coin bevel */}
-        <circle cx="32" cy="32" fill={`url(#${goldRimId})`} r="30" />
+        {/* Precision brushed-gold outer rim */}
+        <circle cx="32" cy="32" fill={`url(#${goldRimId})`} r="29" />
 
-        {/* Metallic-emerald coin core */}
-        <circle cx="32" cy="32" fill={`url(#${emeraldId})`} r="26.5" />
+        {/* Deep obsidian-emerald coin face */}
+        <circle cx="32" cy="32" fill={`url(#${emeraldId})`} r="26.8" />
 
-        {/* Concentric engraved inner rings */}
+        {/* Concentric hairline inner rings */}
         <circle
           cx="32"
           cy="32"
-          r="23"
+          r="23.5"
           stroke={`url(#${goldId})`}
-          strokeOpacity="0.7"
-          strokeWidth="1.25"
-        />
-        <circle
-          cx="32"
-          cy="32"
-          r="19.5"
-          stroke="#A7F3D0"
-          strokeDasharray="3 2.5"
-          strokeOpacity="0.35"
+          strokeOpacity="0.55"
           strokeWidth="0.9"
         />
-
-        {/* Engraved brushed-gold "C" monogram */}
-        <path
-          d="M40.5 23.2C38.4 20.9 35.4 19.6 32.1 19.6C25.3 19.6 20 25 20 32C20 39 25.3 44.4 32.1 44.4C35.6 44.4 38.6 43 40.7 40.6"
-          stroke={`url(#${goldId})`}
-          strokeLinecap="round"
-          strokeWidth="4.6"
-        />
-        <path
-          d="M32 16.5V20.5M32 43.5V47.5"
-          stroke={`url(#${goldId})`}
-          strokeLinecap="round"
-          strokeWidth="2.2"
+        <circle
+          cx="32"
+          cy="32"
+          r="20.2"
+          stroke="#A7F3D0"
+          strokeOpacity="0.18"
+          strokeWidth="0.75"
         />
 
-        {/* Diagonal glass sheen */}
+        {/* Engraved architectural "C" monogram */}
         <path
-          d="M11 22C15 12.5 24.5 6.5 35 6.5C41 6.5 46.2 8.7 50.2 12.3L14.2 48.3C10.5 44.1 8.2 38.5 8.2 32.2C8.2 28.6 9.2 25.1 11 22Z"
+          d="M39.8 23.8C37.8 21.6 35.1 20.4 32 20.4C25.7 20.4 20.8 25.4 20.8 32C20.8 38.6 25.7 43.6 32 43.6C35.2 43.6 38 42.3 40 40"
+          stroke={`url(#${goldId})`}
+          strokeLinecap="round"
+          strokeWidth="3.6"
+        />
+        <path
+          d="M32 16.8V20.2M32 43.8V47.2"
+          stroke={`url(#${goldId})`}
+          strokeLinecap="round"
+          strokeWidth="1.75"
+        />
+
+        {/* Subtle diagonal glass sheen */}
+        <path
+          d="M12.2 21.8C16 12.8 24.8 7.2 34.8 7.2C40.5 7.2 45.4 9.2 49.2 12.6L14.8 47C11.3 43 9.2 37.8 9.2 31.8C9.2 28.3 10.3 24.9 12.2 21.8Z"
           fill={`url(#${sheenId})`}
         />
       </svg>
@@ -137,7 +136,7 @@ export function ClearCentsLogo({
       {showWordmark && (
         <span
           className={[
-            'font-sans text-[1.22rem] font-extrabold tracking-[-0.03em] text-slate-50',
+            'font-sans text-[1.15rem] font-semibold tracking-[-0.025em] text-slate-50',
             wordmarkClassName,
           ]
             .filter(Boolean)
