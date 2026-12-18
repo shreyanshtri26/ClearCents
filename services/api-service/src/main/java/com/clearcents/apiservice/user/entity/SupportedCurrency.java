@@ -5,5 +5,6 @@ public enum SupportedCurrency {
     EUR,
     GBP,
     CAD,
-    AUD
+    AUD,
+    INR
 }

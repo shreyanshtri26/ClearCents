@@ -5,8 +5,9 @@
   place-items: center;
   margin-left: auto;
   padding: 0 6px;
-  color: var(--color-navy-950);
-  background: #ffffff;
+  color: #ecfdf5;
+  background: var(--gradient-wealth-emerald);
+  border: 1px solid rgba(52, 211, 153, 0.38);
   border-radius: 999px;
   font-size: 0.65rem;
   font-weight: 780;
@@ -15,7 +16,7 @@
 
 .navigation-link--active .notification-navigation-badge {
   color: #ffffff;
-  background: var(--color-blue-600);
+  background: rgba(16, 185, 129, 0.35);
 }
 
 .mobile-notification-link {
@@ -32,8 +33,8 @@
   place-items: center;
   padding: 0 4px;
   color: #ffffff;
-  background: #c43f50;
-  border: 2px solid #ffffff;
+  background: #e11d48;
+  border: 2px solid var(--color-background);
   border-radius: 999px;
   font-size: 0.55rem;
   font-weight: 800;

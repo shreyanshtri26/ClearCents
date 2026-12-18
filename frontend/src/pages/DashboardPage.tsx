@@ -16,6 +16,17 @@ import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  GlassCard,
+  SpendingBarChart,
+  StatCard,
+  StatusBadge,
+  type StatCardTone,
+  type StatusTone,
+} from '../components/ui'
 import { accountApi } from '../services/accountApi'
 import { ApiError } from '../services/apiClient'
 import { summaryApi } from '../services/summaryApi'
@@ -43,7 +54,7 @@ interface SummaryCard {
   value: string
   helperText: string
   icon: LucideIcon
-  tone: string
+  tone: StatCardTone
 }
 
 const ACCOUNT_PAGE_SIZE = 100
@@ -105,6 +116,18 @@ function getTransactionLabel(transaction: FinancialTransaction) {
     transaction.description ||
     (transaction.transactionType === 'INCOME' ? 'Income' : 'Expense')
   )
+}
+
+function getBudgetStatusTone(status: string): StatusTone {
+  if (status === 'ON_TRACK') {
+    return 'success'
+  }
+
+  if (status === 'WARNING') {
+    return 'warning'
+  }
+
+  return 'danger'
 }
 
 function getProgressWidth(value: number) {
@@ -219,11 +242,11 @@ function DashboardPage() {
           </div>
         </header>
 
-        <section className="content-card dashboard-feedback">
+        <GlassCard className="dashboard-feedback">
           <LoaderCircle className="dashboard-spinner" size={30} />
           <h2>Loading dashboard</h2>
           <p>Your accounts, transactions, and summaries are being retrieved.</p>
-        </section>
+        </GlassCard>
       </div>
     )
   }
@@ -241,18 +264,14 @@ function DashboardPage() {
           </div>
         </header>
 
-        <section className="content-card dashboard-feedback">
+        <GlassCard className="dashboard-feedback">
           <AlertCircle size={30} />
           <h2>Dashboard could not be loaded</h2>
           <p>{loadError}</p>
-          <button
-            className="button button--primary"
-            onClick={retryLoading}
-            type="button"
-          >
+          <Button onClick={retryLoading} variant="primary">
             Try again
-          </button>
-        </section>
+          </Button>
+        </GlassCard>
       </div>
     )
   }
@@ -284,14 +303,6 @@ function DashboardPage() {
   ).length
 
   const currency = cashFlow.currency
-  const highestCategorySpending = Math.max(
-    ...categorySpending.categories.map((item) => Number(item.spentAmount)),
-    1,
-  )
-  const highestAccountSpending = Math.max(
-    ...accountSpending.accounts.map((item) => Number(item.spentAmount)),
-    1,
-  )
 
   const orderedBudgets = [...budgetUsage.budgets].sort(
     (first, second) =>
@@ -354,15 +365,13 @@ function DashboardPage() {
             />
           </label>
 
-          <Link className="button button--secondary" to="/imports">
-            <FileUp size={18} />
-            <span>Import CSV</span>
-          </Link>
+          <ButtonLink icon={<FileUp size={18} />} to="/imports" variant="secondary">
+            Import CSV
+          </ButtonLink>
 
-          <Link className="button button--primary" to="/transactions">
-            <Plus size={18} />
-            <span>Add transaction</span>
-          </Link>
+          <ButtonLink icon={<Plus size={18} />} to="/transactions" variant="primary">
+            Add transaction
+          </ButtonLink>
         </div>
       </header>
 
@@ -377,48 +386,41 @@ function DashboardPage() {
       )}
 
       <section className="summary-grid" aria-label="Financial summary">
-        {summaryCards.map(
-          ({ label, value, helperText, icon: Icon, tone }) => (
-            <article className="summary-card" key={label}>
-              <div
-                className={`summary-card__icon summary-card__icon--${tone}`}
-              >
-                <Icon size={20} />
-              </div>
-
-              <p className="summary-card__label">{label}</p>
-              <strong className="summary-card__value">{value}</strong>
-              <p className="summary-card__helper">{helperText}</p>
-            </article>
-          ),
-        )}
+        {summaryCards.map(({ label, value, helperText, icon, tone }, index) => (
+          <StatCard
+            helperText={helperText}
+            hero={index === 0}
+            icon={icon}
+            key={label}
+            label={label}
+            tone={tone}
+            value={value}
+          />
+        ))}
       </section>
 
       <div className="dashboard-grid">
-        <section className="content-card">
-          <header className="content-card__header">
-            <div>
-              <h2>Your accounts</h2>
-              <p>Current balances across active accounts.</p>
-            </div>
-
+        <GlassCard
+          headerAction={
             <Link className="text-link" to="/accounts">
               View accounts
               <ArrowRight size={17} />
             </Link>
-          </header>
-
+          }
+          subtitle="Current balances across active accounts."
+          title="Your accounts"
+        >
           {activeAccounts.length === 0 ? (
-            <div className="empty-state">
-              <span className="empty-state__icon">
-                <Landmark size={27} />
-              </span>
-              <h3>No active accounts</h3>
-              <p>Create an account to begin tracking your finances.</p>
-              <Link className="button button--secondary" to="/accounts">
-                Manage accounts
-              </Link>
-            </div>
+            <EmptyState
+              action={
+                <ButtonLink to="/accounts" variant="secondary">
+                  Manage accounts
+                </ButtonLink>
+              }
+              description="Create an account to begin tracking your finances."
+              icon={<Landmark size={27} />}
+              title="No active accounts"
+            />
           ) : (
             <div className="dashboard-list">
               {activeAccounts.slice(0, 5).map((account) => (
@@ -439,35 +441,29 @@ function DashboardPage() {
               ))}
             </div>
           )}
-        </section>
+        </GlassCard>
 
-        <section className="content-card">
-          <header className="content-card__header">
-            <div>
-              <h2>Recent transactions</h2>
-              <p>Your latest financial activity.</p>
-            </div>
-
+        <GlassCard
+          headerAction={
             <Link className="text-link" to="/transactions">
               View all
               <ArrowRight size={17} />
             </Link>
-          </header>
-
+          }
+          subtitle="Your latest financial activity."
+          title="Recent transactions"
+        >
           {transactions.length === 0 ? (
-            <div className="empty-state">
-              <span className="empty-state__icon">
-                <ReceiptText size={27} />
-              </span>
-              <h3>No transactions yet</h3>
-              <p>Create or import a transaction to see activity here.</p>
-              <Link
-                className="button button--secondary"
-                to="/transactions"
-              >
-                Add transaction
-              </Link>
-            </div>
+            <EmptyState
+              action={
+                <ButtonLink to="/transactions" variant="secondary">
+                  Add transaction
+                </ButtonLink>
+              }
+              description="Create or import a transaction to see activity here."
+              icon={<ReceiptText size={27} />}
+              title="No transactions yet"
+            />
           ) : (
             <div className="dashboard-list">
               {transactions.map((transaction) => (
@@ -507,155 +503,79 @@ function DashboardPage() {
               ))}
             </div>
           )}
-        </section>
+        </GlassCard>
 
-        <section className="content-card dashboard-card--wide">
-          <header className="content-card__header">
-            <div>
-              <h2>Monthly spending</h2>
-              <p>
-                How processed expenses were distributed during{' '}
-                {formatMonth(selectedMonth)}.
-              </p>
-            </div>
-
+        <GlassCard
+          className="dashboard-card--wide"
+          headerAction={
             <Link className="text-link" to="/transactions">
               Explore transactions
               <ArrowRight size={17} />
             </Link>
-          </header>
-
+          }
+          subtitle={`How processed expenses were distributed during ${formatMonth(selectedMonth)}.`}
+          title="Monthly spending"
+        >
           <div className="dashboard-spending-grid">
-            <div className="dashboard-breakdown">
-              <div className="dashboard-breakdown__heading">
-                <div>
-                  <span>By category</span>
-                  <strong>
-                    {formatCurrency(
-                      categorySpending.totalExpenses,
-                      categorySpending.currency,
-                    )}
-                  </strong>
-                </div>
-              </div>
-
-              {categorySpending.categories.length === 0 ? (
-                <p className="dashboard-empty-copy">
-                  No processed expenses for this month.
-                </p>
-              ) : (
-                <div className="dashboard-breakdown-list">
-                  {categorySpending.categories.slice(0, 5).map((item) => (
-                    <div
-                      className="dashboard-breakdown-item"
-                      key={item.categoryId}
-                    >
-                      <div className="dashboard-breakdown-label">
-                        <span>{item.categoryName}</span>
-                        <strong>
-                          {formatCurrency(
-                            item.spentAmount,
-                            categorySpending.currency,
-                          )}
-                        </strong>
-                      </div>
-
-                      <div className="dashboard-breakdown-track">
-                        <span
-                          style={{
-                            width: `${getProgressWidth(
-                              (Number(item.spentAmount) /
-                                highestCategorySpending) *
-                                100,
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            <SpendingBarChart
+              emptyMessage="No processed expenses for this month."
+              formatAmount={(amount) =>
+                formatCurrency(amount, categorySpending.currency)
+              }
+              items={categorySpending.categories.slice(0, 5).map((item) => ({
+                id: item.categoryId,
+                label: item.categoryName,
+                amount: Number(item.spentAmount),
+              }))}
+              title="By category"
+              totalFormatted={formatCurrency(
+                categorySpending.totalExpenses,
+                categorySpending.currency,
               )}
-            </div>
+            />
 
-            <div className="dashboard-breakdown">
-              <div className="dashboard-breakdown__heading">
-                <div>
-                  <span>By account</span>
-                  <strong>
-                    {formatCurrency(
-                      accountSpending.totalExpenses,
-                      accountSpending.currency,
-                    )}
-                  </strong>
-                </div>
-              </div>
-
-              {accountSpending.accounts.length === 0 ? (
-                <p className="dashboard-empty-copy">
-                  No processed account spending for this month.
-                </p>
-              ) : (
-                <div className="dashboard-breakdown-list">
-                  {accountSpending.accounts.slice(0, 5).map((item) => (
-                    <div
-                      className="dashboard-breakdown-item"
-                      key={item.accountId}
-                    >
-                      <div className="dashboard-breakdown-label">
-                        <span>{item.accountName}</span>
-                        <strong>
-                          {formatCurrency(
-                            item.spentAmount,
-                            accountSpending.currency,
-                          )}
-                        </strong>
-                      </div>
-
-                      <div className="dashboard-breakdown-track">
-                        <span
-                          style={{
-                            width: `${getProgressWidth(
-                              (Number(item.spentAmount) /
-                                highestAccountSpending) *
-                                100,
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            <SpendingBarChart
+              emptyMessage="No processed account spending for this month."
+              formatAmount={(amount) =>
+                formatCurrency(amount, accountSpending.currency)
+              }
+              items={accountSpending.accounts.slice(0, 5).map((item) => ({
+                id: item.accountId,
+                label: item.accountName,
+                amount: Number(item.spentAmount),
+              }))}
+              title="By account"
+              totalFormatted={formatCurrency(
+                accountSpending.totalExpenses,
+                accountSpending.currency,
               )}
-            </div>
+            />
           </div>
-        </section>
+        </GlassCard>
 
-        <section className="content-card dashboard-card--wide">
-          <header className="content-card__header">
-            <div>
-              <h2>Budget health</h2>
-              <p>
-                Current budget usage for {formatMonth(selectedMonth)}.
-              </p>
-            </div>
-
+        <GlassCard
+          className="dashboard-card--wide"
+          headerAction={
             <Link className="text-link" to="/budgets">
               Manage budgets
               <ArrowRight size={17} />
             </Link>
-          </header>
-
+          }
+          subtitle={`Current budget usage for ${formatMonth(selectedMonth)}.`}
+          title="Budget health"
+        >
           {orderedBudgets.length === 0 ? (
-            <div className="empty-state dashboard-budget-empty">
-              <span className="empty-state__icon">
-                <Gauge size={27} />
-              </span>
-              <h3>No budgets for this month</h3>
-              <p>Create a monthly budget to monitor category spending.</p>
-              <Link className="button button--secondary" to="/budgets">
-                Create budget
-              </Link>
-            </div>
+            <EmptyState
+              action={
+                <ButtonLink to="/budgets" variant="secondary">
+                  Create budget
+                </ButtonLink>
+              }
+              className="dashboard-budget-empty"
+              description="Create a monthly budget to monitor category spending."
+              icon={<Gauge size={27} />}
+              title="No budgets for this month"
+            />
           ) : (
             <div className="dashboard-budget-list">
               {orderedBudgets.slice(0, 6).map((budget) => (
@@ -676,11 +596,9 @@ function DashboardPage() {
                       </span>
                     </div>
 
-                    <span
-                      className={`dashboard-budget-status dashboard-budget-status--${budget.status.toLowerCase()}`}
-                    >
+                    <StatusBadge tone={getBudgetStatusTone(budget.status)}>
                       {formatBudgetStatus(budget.status)}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   <div className="dashboard-budget-track">
@@ -710,7 +628,7 @@ function DashboardPage() {
               ))}
             </div>
           )}
-        </section>
+        </GlassCard>
       </div>
     </div>
   )

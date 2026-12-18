@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 
 function formatDate(value: string) {
@@ -133,17 +134,18 @@ function ProfilePage() {
               </span>
             </label>
 
-            <button
-              className="button button--primary profile-submit"
-              type="submit"
+            <Button
+              className="profile-submit"
               disabled={
                 isSaving ||
                 !email.trim() ||
                 email.trim() === user.email
               }
+              type="submit"
+              variant="primary"
             >
               {isSaving ? 'Saving…' : 'Save email'}
-            </button>
+            </Button>
           </form>
         </section>
 

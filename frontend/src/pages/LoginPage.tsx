@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { ArrowRight, LockKeyhole, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 
 interface LoginLocationState {
@@ -91,14 +92,15 @@ function LoginPage() {
           </span>
         </label>
 
-        <button
-          className="button button--primary auth-submit"
-          type="submit"
+        <Button
+          className="auth-submit"
           disabled={submitting}
+          trailingIcon={!submitting ? <ArrowRight size={18} /> : undefined}
+          type="submit"
+          variant="primary"
         >
           {submitting ? 'Signing in...' : 'Sign in'}
-          {!submitting && <ArrowRight size={18} />}
-        </button>
+        </Button>
       </form>
 
       <p className="auth-card__switch">

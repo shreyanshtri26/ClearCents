@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppShell } from '../components/layout/useAppShell'
+import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import { notificationApi } from '../services/notificationApi'
 import type {
@@ -227,18 +228,19 @@ function NotificationsPage() {
         </div>
 
         <div className="page-actions">
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={refreshNotifications}
+          <Button
             disabled={loading}
+            icon={
+              <RefreshCw
+                className={loading ? 'notification-spinner' : undefined}
+                size={17}
+              />
+            }
+            onClick={refreshNotifications}
+            variant="secondary"
           >
-            <RefreshCw
-              className={loading ? 'notification-spinner' : undefined}
-              size={17}
-            />
             Refresh
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -347,13 +349,9 @@ function NotificationsPage() {
             <h3>Notifications could not be loaded</h3>
             <p>{loadError}</p>
 
-            <button
-              className="button button--primary"
-              type="button"
-              onClick={refreshNotifications}
-            >
+            <Button onClick={refreshNotifications} variant="primary">
               Try again
-            </button>
+            </Button>
           </div>
         )}
 
@@ -506,25 +504,23 @@ function NotificationsPage() {
                         Read
                       </span>
                     ) : (
-                      <button
-                        className="button button--secondary"
-                        type="button"
-                        onClick={() =>
-                          void markAsRead(notification.id)
-                        }
+                      <Button
                         disabled={isMarking}
+                        icon={
+                          isMarking ? (
+                            <LoaderCircle
+                              className="notification-spinner"
+                              size={16}
+                            />
+                          ) : (
+                            <Check size={16} />
+                          )
+                        }
+                        onClick={() => void markAsRead(notification.id)}
+                        variant="secondary"
                       >
-                        {isMarking ? (
-                          <LoaderCircle
-                            className="notification-spinner"
-                            size={16}
-                          />
-                        ) : (
-                          <Check size={16} />
-                        )}
-
                         {isMarking ? 'Saving...' : 'Mark read'}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </article>

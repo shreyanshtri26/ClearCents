@@ -7,6 +7,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    css: {
+      postcss: {
+        plugins: [],
+      },
+    },
     server: proxyTarget
       ? {
           proxy: {

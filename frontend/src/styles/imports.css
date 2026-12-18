@@ -18,9 +18,9 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: var(--color-blue-600);
+  color: var(--color-indigo-400);
   background: var(--color-blue-100);
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .import-form {
@@ -36,18 +36,20 @@
   gap: 16px;
   padding: 21px;
   color: var(--color-heading);
-  background: #f8faff;
-  border: 1px dashed #aebde2;
-  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--color-input-border);
+  border-radius: 12px;
   cursor: pointer;
   transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .import-file-picker:hover {
-  background: #f2f6ff;
-  border-color: var(--color-blue-600);
+  background: var(--bg-hover);
+  border-color: var(--color-emerald-400);
+  transform: translateY(-2px);
 }
 
 .import-file-picker input {
@@ -65,10 +67,10 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: var(--color-blue-600);
-  background: #ffffff;
-  border: 1px solid #dbe4f6;
-  border-radius: 11px;
+  color: var(--color-emerald-400);
+  background: var(--bg-income-soft);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 12px;
 }
 
 .import-file-picker__copy {
@@ -124,7 +126,7 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 17px;
-  color: var(--color-blue-600);
+  color: var(--color-indigo-400);
 }
 
 .import-format-card__heading h2 {
@@ -143,13 +145,17 @@
   display: block;
   overflow-x: auto;
   padding: 13px;
-  color: #173c99;
-  background: #eef3ff;
-  border: 1px solid #d9e4ff;
-  border-radius: 8px;
+  color: var(--color-emerald-400);
+  background: var(--bg-input);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
   font-size: 0.71rem;
   line-height: 1.55;
   white-space: nowrap;
+}
+
+:root[data-theme="light"] .import-format-card__code {
+  color: #1E1B4B;
 }
 
 .import-format-card__example {
@@ -194,19 +200,19 @@
 
 .import-status-icon--queued,
 .import-status-icon--running {
-  color: #2458d3;
-  background: #e8efff;
+  color: var(--color-indigo-400);
+  background: var(--color-blue-100);
 }
 
 .import-status-icon--completed {
-  color: #16805b;
-  background: #e4f5ee;
+  color: var(--color-income);
+  background: var(--bg-income-soft);
 }
 
 .import-status-icon--failed,
 .import-status-icon--abandoned {
-  color: #b73949;
-  background: #fcebed;
+  color: var(--color-expense);
+  background: var(--bg-expense-soft);
 }
 
 .import-status-card__title {
@@ -242,19 +248,19 @@
 
 .import-status-badge--queued,
 .import-status-badge--running {
-  color: #174ab9;
-  background: #e8efff;
+  color: var(--color-indigo-400);
+  background: var(--color-blue-100);
 }
 
 .import-status-badge--completed {
-  color: #126444;
-  background: #e4f5ee;
+  color: var(--color-income);
+  background: var(--bg-income-soft);
 }
 
 .import-status-badge--failed,
 .import-status-badge--abandoned {
-  color: #9f2f3d;
-  background: #fcebed;
+  color: var(--color-expense);
+  background: var(--bg-expense-soft);
 }
 
 .import-status-card__actions {
@@ -311,14 +317,14 @@
 .import-progress-track {
   height: 8px;
   overflow: hidden;
-  background: #e5eaf4;
+  background: var(--bg-track);
   border-radius: 999px;
 }
 
 .import-progress-track span {
   height: 100%;
   display: block;
-  background: var(--color-blue-600);
+  background: linear-gradient(90deg, #6366f1 0%, #34d399 100%);
   border-radius: inherit;
   transition: width 300ms ease;
 }
@@ -335,16 +341,16 @@
   gap: 11px;
   margin: 19px 22px 0;
   padding: 13px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
 .import-inline-message--error,
 .import-failure-summary {
-  color: #9f2f3d;
-  background: #fcebed;
-  border: 1px solid #f0c5ca;
+  color: var(--color-error-text);
+  background: var(--bg-error-soft);
+  border: 1px solid var(--border-error);
 }
 
 .import-inline-message svg,
@@ -373,7 +379,7 @@
   display: grid;
   gap: 5px;
   padding: 11px 15px;
-  border-left: 2px solid #e3e9f4;
+  border-left: 2px solid var(--color-border);
 }
 
 .import-metadata-grid span {

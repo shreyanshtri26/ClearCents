@@ -19,15 +19,15 @@
   height: 43px;
   padding: 0 11px;
   color: var(--color-heading);
-  background: #ffffff;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--color-input-border);
+  border-radius: 10px;
   outline: none;
 }
 
 .dashboard-month-field input:focus {
-  border-color: var(--color-blue-600);
-  box-shadow: 0 0 0 3px rgba(36, 88, 211, 0.12);
+  border-color: var(--color-emerald-400);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
 }
 
 .dashboard-feedback {
@@ -42,7 +42,7 @@
 
 .dashboard-feedback > svg {
   margin-bottom: 18px;
-  color: var(--color-blue-600);
+  color: var(--color-emerald-400);
 }
 
 .dashboard-feedback h2 {
@@ -74,10 +74,10 @@
   gap: 10px;
   margin-bottom: 18px;
   padding: 12px 15px;
-  color: #922f3e;
-  background: #fff0f2;
-  border: 1px solid #f2cbd1;
-  border-radius: 9px;
+  color: var(--color-error-text);
+  background: var(--bg-error-soft);
+  border: 1px solid var(--border-error);
+  border-radius: 10px;
   font-size: 0.82rem;
 }
 
@@ -87,7 +87,7 @@
 
 .dashboard-inline-error button {
   padding: 0;
-  color: #922f3e;
+  color: var(--color-error-text);
   background: transparent;
   font-weight: 720;
   cursor: pointer;
@@ -106,7 +106,14 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  border-bottom: 1px solid #e7ebf2;
+  border-bottom: 1px solid var(--color-border);
+  transition:
+    background 160ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-list-row:hover {
+  transform: translateX(3px);
 }
 
 .dashboard-list-row:last-child {
@@ -114,24 +121,24 @@
 }
 
 .dashboard-row-icon {
-  width: 38px;
-  height: 38px;
+  width: 39px;
+  height: 39px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  color: var(--color-blue-600);
+  color: var(--color-indigo-400);
   background: var(--color-blue-100);
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .dashboard-row-icon--income {
-  color: #16805b;
-  background: #e4f5ee;
+  color: var(--color-income);
+  background: var(--bg-income-soft);
 }
 
 .dashboard-row-icon--expense {
-  color: #bf4050;
-  background: #fcebed;
+  color: var(--color-expense);
+  background: var(--bg-expense-soft);
 }
 
 .dashboard-row-copy {
@@ -183,11 +190,11 @@
 }
 
 .dashboard-money--income {
-  color: #16805b;
+  color: var(--color-income);
 }
 
 .dashboard-money--expense {
-  color: #bf4050;
+  color: var(--color-expense);
 }
 
 .dashboard-spending-grid {
@@ -216,7 +223,7 @@
 }
 
 .dashboard-breakdown__heading span {
-  color: var(--color-text);
+  color: var(--color-muted);
   font-size: 0.8rem;
   font-weight: 680;
 }
@@ -262,15 +269,16 @@
 .dashboard-budget-track {
   height: 7px;
   overflow: hidden;
-  background: #e8edf5;
+  background: var(--bg-track);
   border-radius: 999px;
 }
 
 .dashboard-breakdown-track span {
   display: block;
   height: 100%;
-  background: var(--color-blue-600);
+  background: linear-gradient(90deg, #6366f1 0%, #34d399 100%);
   border-radius: inherit;
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dashboard-empty-copy {
@@ -290,7 +298,7 @@
 .dashboard-budget-row {
   min-width: 0;
   padding: 19px 0;
-  border-bottom: 1px solid #e7ebf2;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .dashboard-budget-heading {
@@ -322,43 +330,44 @@
 
 .dashboard-budget-status {
   flex: 0 0 auto;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border-radius: 999px;
   font-size: 0.65rem;
   font-weight: 720;
 }
 
 .dashboard-budget-status--on_track {
-  color: #116848;
-  background: #e4f5ee;
+  color: var(--color-income);
+  background: var(--bg-income-soft);
 }
 
 .dashboard-budget-status--warning {
-  color: #8a6411;
-  background: #fff3ce;
+  color: var(--color-warning);
+  background: var(--bg-warning-soft);
 }
 
 .dashboard-budget-status--exceeded {
-  color: #a13142;
-  background: #fcebed;
+  color: var(--color-expense);
+  background: var(--bg-expense-soft);
 }
 
 .dashboard-budget-progress {
   display: block;
   height: 100%;
   border-radius: inherit;
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dashboard-budget-progress--on_track {
-  background: #1b956b;
+  background: linear-gradient(90deg, #059669 0%, #34d399 100%);
 }
 
 .dashboard-budget-progress--warning {
-  background: #d49b20;
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
 }
 
 .dashboard-budget-progress--exceeded {
-  background: #c94a5d;
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
 }
 
 .dashboard-budget-details {

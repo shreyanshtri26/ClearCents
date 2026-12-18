@@ -19,6 +19,7 @@ import {
   type FormEvent,
 } from 'react'
 import { accountApi } from '../services/accountApi'
+import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import { transactionImportApi } from '../services/transactionImportApi'
 import type { FinancialAccount } from '../types/account'
@@ -450,26 +451,28 @@ function ImportsPage() {
               </span>
             </label>
 
-            <button
-              className="button button--primary import-submit"
-              type="submit"
+            <Button
+              className="import-submit"
               disabled={
                 uploading ||
                 accountsLoading ||
                 accounts.length === 0
               }
+              icon={
+                uploading ? (
+                  <LoaderCircle
+                    className="import-icon--spinning"
+                    size={18}
+                  />
+                ) : (
+                  <UploadCloud size={18} />
+                )
+              }
+              type="submit"
+              variant="primary"
             >
-              {uploading ? (
-                <LoaderCircle
-                  className="import-icon--spinning"
-                  size={18}
-                />
-              ) : (
-                <UploadCloud size={18} />
-              )}
-
               {uploading ? 'Submitting import...' : 'Submit import'}
-            </button>
+            </Button>
           </form>
         </article>
 
@@ -509,22 +512,23 @@ function ImportsPage() {
                 </span>
               </label>
 
-              <button
-                className="button button--secondary"
-                type="submit"
+              <Button
                 disabled={lookupLoading}
+                icon={
+                  lookupLoading ? (
+                    <LoaderCircle
+                      className="import-icon--spinning"
+                      size={17}
+                    />
+                  ) : (
+                    <Search size={17} />
+                  )
+                }
+                type="submit"
+                variant="secondary"
               >
-                {lookupLoading ? (
-                  <LoaderCircle
-                    className="import-icon--spinning"
-                    size={17}
-                  />
-                ) : (
-                  <Search size={17} />
-                )}
-
                 {lookupLoading ? 'Loading...' : 'Find import'}
-              </button>
+              </Button>
             </form>
           </article>
 
@@ -597,40 +601,40 @@ function ImportsPage() {
 
               <div className="import-status-card__actions">
                 {trackedImport.rejectedOutputAvailable && (
-                  <button
-                    className="button button--secondary"
-                    type="button"
-                    onClick={() => void downloadRejectedOutput()}
+                  <Button
                     disabled={downloading}
+                    icon={
+                      downloading ? (
+                        <LoaderCircle
+                          className="import-icon--spinning"
+                          size={17}
+                        />
+                      ) : (
+                        <Download size={17} />
+                      )
+                    }
+                    onClick={() => void downloadRejectedOutput()}
+                    variant="secondary"
                   >
-                    {downloading ? (
-                      <LoaderCircle
-                        className="import-icon--spinning"
-                        size={17}
-                      />
-                    ) : (
-                      <Download size={17} />
-                    )}
-
                     {downloading ? 'Downloading...' : 'Rejected CSV'}
-                  </button>
+                  </Button>
                 )}
 
-                <button
-                  className="button button--secondary"
-                  type="button"
-                  onClick={() => void refreshImport()}
+                <Button
                   disabled={refreshing}
+                  icon={
+                    <RefreshCw
+                      className={
+                        refreshing ? 'import-icon--spinning' : undefined
+                      }
+                      size={17}
+                    />
+                  }
+                  onClick={() => void refreshImport()}
+                  variant="secondary"
                 >
-                  <RefreshCw
-                    className={
-                      refreshing ? 'import-icon--spinning' : undefined
-                    }
-                    size={17}
-                  />
-
                   Refresh
-                </button>
+                </Button>
               </div>
             </div>
 

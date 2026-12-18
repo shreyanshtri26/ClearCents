@@ -9,9 +9,15 @@ import {
   PiggyBank,
   Plus,
   WalletCards,
-  X,
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import {
+  Button,
+  EmptyState,
+  GlassCard,
+  Modal,
+  StatusBadge,
+} from '../components/ui'
 import { accountApi } from '../services/accountApi'
 import { ApiError } from '../services/apiClient'
 import {
@@ -279,14 +285,13 @@ function AccountsPage() {
         </div>
 
         <div className="page-actions">
-          <button
-            className="button button--primary"
+          <Button
+            icon={<Plus size={18} />}
             onClick={openCreateDialog}
-            type="button"
+            variant="primary"
           >
-            <Plus size={18} />
-            <span>Add account</span>
-          </button>
+            Add account
+          </Button>
         </div>
       </header>
 
@@ -318,40 +323,31 @@ function AccountsPage() {
         </div>
       )}
 
-      <section className="content-card accounts-card">
-        <header className="content-card__header">
-          <div>
-            <h2>Your financial accounts</h2>
-            <p>
-              Select an account to review its details or change its information.
-            </p>
-          </div>
-        </header>
-
+      <GlassCard
+        className="accounts-card"
+        subtitle="Select an account to review its details or change its information."
+        title="Your financial accounts"
+      >
         {loading ? (
           <div className="accounts-loading">
             <span className="accounts-loading__spinner" />
             <p>Loading accounts…</p>
           </div>
         ) : accountsPage.content.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state__icon">
-              <Landmark size={27} />
-            </span>
-            <h3>No accounts yet</h3>
-            <p>
-              Create your first account before adding or importing
-              transactions.
-            </p>
-            <button
-              className="button button--primary"
-              onClick={openCreateDialog}
-              type="button"
-            >
-              <Plus size={18} />
-              Add account
-            </button>
-          </div>
+          <EmptyState
+            action={
+              <Button
+                icon={<Plus size={18} />}
+                onClick={openCreateDialog}
+                variant="primary"
+              >
+                Add account
+              </Button>
+            }
+            description="Create your first account before adding or importing transactions."
+            icon={<Landmark size={27} />}
+            title="No accounts yet"
+          />
         ) : (
           <>
             <div className="account-list">
@@ -381,21 +377,21 @@ function AccountsPage() {
                       <span>Current balance</span>
                     </div>
 
-                    <span
-                      className={`status-badge status-badge--${account.status.toLowerCase()}`}
+                    <StatusBadge
+                      tone={account.status === 'ACTIVE' ? 'success' : 'neutral'}
                     >
                       {account.status === 'ACTIVE' ? 'Active' : 'Closed'}
-                    </span>
+                    </StatusBadge>
 
-                    <button
+                    <Button
                       aria-label={`Manage ${account.name}`}
-                      className="button button--secondary account-row__action"
+                      className="account-row__action"
+                      icon={<Pencil size={16} />}
                       onClick={() => void openEditDialog(account.id)}
-                      type="button"
+                      variant="secondary"
                     >
-                      <Pencil size={16} />
                       Manage
-                    </button>
+                    </Button>
                   </article>
                 )
               })}
@@ -432,39 +428,22 @@ function AccountsPage() {
             )}
           </>
         )}
-      </section>
+      </GlassCard>
 
-      {dialogMode && (
-        <div className="modal-backdrop">
-          <section
-            aria-labelledby="account-dialog-title"
-            aria-modal="true"
-            className="account-dialog"
-            role="dialog"
-          >
-            <header className="account-dialog__header">
-              <div>
-                <p className="eyebrow">
-                  {dialogMode === 'create'
-                    ? 'New financial account'
-                    : 'Account details'}
-                </p>
-                <h2 id="account-dialog-title">
-                  {dialogMode === 'create'
-                    ? 'Add an account'
-                    : selectedAccount?.name || 'Loading account'}
-                </h2>
-              </div>
-
-              <button
-                aria-label="Close dialog"
-                className="icon-button account-dialog__close"
-                onClick={closeDialog}
-                type="button"
-              >
-                <X size={21} />
-              </button>
-            </header>
+      <Modal
+        dialogClassName="account-dialog"
+        eyebrow={
+          dialogMode === 'create' ? 'New financial account' : 'Account details'
+        }
+        onClose={closeDialog}
+        open={Boolean(dialogMode)}
+        title={
+          dialogMode === 'create'
+            ? 'Add an account'
+            : selectedAccount?.name || 'Loading account'
+        }
+        titleId="account-dialog-title"
+      >
 
             {dialogLoading ? (
               <div className="accounts-loading accounts-loading--dialog">
@@ -602,46 +581,42 @@ function AccountsPage() {
 
                 <footer className="account-dialog__actions">
                   {selectedAccount?.status === 'ACTIVE' && (
-                    <button
-                      className="button button--danger"
+                    <Button
                       disabled={submitting}
                       onClick={() => void handleCloseAccount()}
-                      type="button"
+                      variant="danger"
                     >
                       Close account
-                    </button>
+                    </Button>
                   )}
 
                   <div>
-                    <button
-                      className="button button--secondary"
+                    <Button
                       disabled={submitting}
                       onClick={closeDialog}
-                      type="button"
+                      variant="secondary"
                     >
                       Cancel
-                    </button>
+                    </Button>
 
-                    <button
-                      className="button button--primary"
+                    <Button
                       disabled={
                         submitting || selectedAccount?.status === 'CLOSED'
                       }
                       type="submit"
+                      variant="primary"
                     >
                       {submitting
                         ? 'Saving…'
                         : dialogMode === 'create'
                           ? 'Create account'
                           : 'Save changes'}
-                    </button>
+                    </Button>
                   </div>
                 </footer>
               </form>
             )}
-          </section>
-        </div>
-      )}
+      </Modal>
     </div>
   )
 }

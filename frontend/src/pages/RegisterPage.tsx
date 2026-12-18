@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import type { SupportedCurrency } from '../types/auth'
 
@@ -18,6 +19,7 @@ const supportedCurrencies: SupportedCurrency[] = [
   'GBP',
   'CAD',
   'AUD',
+  'INR',
 ]
 
 function RegisterPage() {
@@ -194,14 +196,15 @@ function RegisterPage() {
           )}
         </label>
 
-        <button
-          className="button button--primary auth-submit"
-          type="submit"
+        <Button
+          className="auth-submit"
           disabled={submitting}
+          trailingIcon={!submitting ? <ArrowRight size={18} /> : undefined}
+          type="submit"
+          variant="primary"
         >
           {submitting ? 'Creating account...' : 'Create account'}
-          {!submitting && <ArrowRight size={18} />}
-        </button>
+        </Button>
       </form>
 
       <p className="auth-card__switch">

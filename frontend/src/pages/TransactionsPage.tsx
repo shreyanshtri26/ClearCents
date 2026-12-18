@@ -2,8 +2,6 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   CircleDollarSign,
   Filter,
   Landmark,
@@ -12,10 +10,19 @@ import {
   RefreshCw,
   Store,
   Tag,
-  X,
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  GlassCard,
+  Modal,
+  StatusBadge,
+  type DataTableColumn,
+  type StatusTone,
+} from '../components/ui'
 import { accountApi } from '../services/accountApi'
 import { ApiError } from '../services/apiClient'
 import { categoryApi } from '../services/categoryApi'
@@ -110,6 +117,18 @@ function formatCurrency(
   }
 
   return amount
+}
+
+function getProcessingStatusTone(status: ProcessingStatus): StatusTone {
+  if (status === 'PROCESSED') {
+    return 'success'
+  }
+
+  if (status === 'PENDING') {
+    return 'warning'
+  }
+
+  return 'danger'
 }
 
 function formatDate(value: string) {
@@ -446,24 +465,22 @@ function TransactionsPage() {
         </div>
 
         <div className="page-actions">
-          <button
-            className="button button--secondary"
+          <Button
+            icon={<RefreshCw size={17} />}
             onClick={refreshTransactions}
-            type="button"
+            variant="secondary"
           >
-            <RefreshCw size={17} />
             Refresh
-          </button>
+          </Button>
 
-          <button
-            className="button button--primary"
+          <Button
             disabled={activeAccounts.length === 0}
+            icon={<Plus size={18} />}
             onClick={openCreateDialog}
-            type="button"
+            variant="primary"
           >
-            <Plus size={18} />
             Add transaction
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -609,183 +626,156 @@ function TransactionsPage() {
           </label>
 
           <div className="transaction-filters__actions">
-            <button
-              className="button button--secondary"
-              onClick={clearFilters}
-              type="button"
-            >
+            <Button onClick={clearFilters} variant="secondary">
               Clear
-            </button>
-            <button className="button button--primary" type="submit">
+            </Button>
+            <Button type="submit" variant="primary">
               Apply filters
-            </button>
+            </Button>
           </div>
         </form>
       </section>
 
-      <section className="content-card transactions-card">
-        <header className="content-card__header">
-          <div>
-            <h2>Transaction history</h2>
-            <p>
-              {transactionsPage.totalElements} transaction
-              {transactionsPage.totalElements === 1 ? '' : 's'} found.
-            </p>
-          </div>
-        </header>
-
+      <GlassCard
+        className="transactions-card"
+        subtitle={`${transactionsPage.totalElements} transaction${transactionsPage.totalElements === 1 ? '' : 's'} found.`}
+        title="Transaction history"
+      >
         {loading ? (
           <div className="accounts-loading">
             <span className="accounts-loading__spinner" />
             <p>Loading transactions…</p>
           </div>
         ) : transactionsPage.content.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state__icon">
-              <ReceiptText size={27} />
-            </span>
-            <h3>No transactions found</h3>
-            <p>
-              Add a transaction or adjust your filters to see financial
-              activity.
-            </p>
-            {activeAccounts.length > 0 && (
-              <button
-                className="button button--primary"
-                onClick={openCreateDialog}
-                type="button"
-              >
-                <Plus size={18} />
-                Add transaction
-              </button>
-            )}
-          </div>
+          <EmptyState
+            action={
+              activeAccounts.length > 0 ? (
+                <Button
+                  icon={<Plus size={18} />}
+                  onClick={openCreateDialog}
+                  variant="primary"
+                >
+                  Add transaction
+                </Button>
+              ) : undefined
+            }
+            description="Add a transaction or adjust your filters to see financial activity."
+            icon={<ReceiptText size={27} />}
+            title="No transactions found"
+          />
         ) : (
-          <>
-            <div className="transaction-list">
-              {transactionsPage.content.map((transaction) => {
-                const TypeIcon =
-                  transaction.transactionType === 'INCOME'
-                    ? ArrowDownLeft
-                    : ArrowUpRight
+          <DataTable<FinancialTransaction>
+            caption="Transaction history"
+            columns={
+              [
+                {
+                  key: 'transaction',
+                  header: 'Transaction',
+                  render: (transaction) => {
+                    const TypeIcon =
+                      transaction.transactionType === 'INCOME'
+                        ? ArrowDownLeft
+                        : ArrowUpRight
 
-                return (
-                  <article
-                    className="transaction-row"
-                    key={transaction.id}
-                  >
-                    <div className="transaction-row__identity">
-                      <span
-                        className={`transaction-row__icon transaction-row__icon--${transaction.transactionType.toLowerCase()}`}
-                      >
-                        <TypeIcon size={20} />
-                      </span>
-                      <div>
-                        <strong>
-                          {transaction.merchant ||
-                            transaction.description ||
-                            'Transaction'}
-                        </strong>
-                        <span>
-                          {formatDate(transaction.transactionDate)}
+                    return (
+                      <div className="transaction-row__identity">
+                        <span
+                          className={`transaction-row__icon transaction-row__icon--${transaction.transactionType.toLowerCase()}`}
+                        >
+                          <TypeIcon size={20} />
                         </span>
+                        <div>
+                          <strong>
+                            {transaction.merchant ||
+                              transaction.description ||
+                              'Transaction'}
+                          </strong>
+                          <span>{formatDate(transaction.transactionDate)}</span>
+                        </div>
                       </div>
-                    </div>
-
+                    )
+                  },
+                },
+                {
+                  key: 'account',
+                  header: 'Account & Category',
+                  render: (transaction) => (
                     <div className="transaction-row__metadata">
                       <span>{transaction.accountName}</span>
                       <small>
                         {transaction.categoryName || 'Uncategorized'}
                       </small>
                     </div>
-
-                    <div className="transaction-row__amount">
-                      <strong
-                        className={`transaction-amount transaction-amount--${transaction.transactionType.toLowerCase()}`}
-                      >
-                        {formatCurrency(
-                          transaction.amount,
-                          currency,
-                          transaction.transactionType,
-                        )}
-                      </strong>
-                      <span
-                        className={`transaction-status transaction-status--${transaction.processingStatus.toLowerCase()}`}
-                      >
-                        {formatLabel(transaction.processingStatus)}
-                      </span>
-                    </div>
-
-                    <button
-                      className="button button--secondary transaction-row__action"
+                  ),
+                },
+                {
+                  key: 'amount',
+                  header: 'Amount',
+                  align: 'right',
+                  render: (transaction) => (
+                    <strong
+                      className={`transaction-amount transaction-amount--${transaction.transactionType.toLowerCase()}`}
+                    >
+                      {formatCurrency(
+                        transaction.amount,
+                        currency,
+                        transaction.transactionType,
+                      )}
+                    </strong>
+                  ),
+                },
+                {
+                  key: 'status',
+                  header: 'Status',
+                  render: (transaction) => (
+                    <StatusBadge
+                      tone={getProcessingStatusTone(
+                        transaction.processingStatus,
+                      )}
+                    >
+                      {formatLabel(transaction.processingStatus)}
+                    </StatusBadge>
+                  ),
+                },
+                {
+                  key: 'actions',
+                  header: 'Actions',
+                  align: 'right',
+                  render: (transaction) => (
+                    <Button
+                      className="transaction-row__action"
                       onClick={() =>
                         void openTransactionDetails(transaction.id)
                       }
-                      type="button"
+                      variant="secondary"
                     >
                       Details
-                    </button>
-                  </article>
-                )
-              })}
-            </div>
-
-            {transactionsPage.totalPages > 1 && (
-              <footer className="pagination">
-                <p>
-                  Page {transactionsPage.page + 1} of{' '}
-                  {transactionsPage.totalPages}
-                </p>
-
-                <div className="pagination__actions">
-                  <button
-                    aria-label="Previous page"
-                    className="icon-button pagination__button"
-                    disabled={transactionsPage.first}
-                    onClick={() => changePage(currentPage - 1)}
-                    type="button"
-                  >
-                    <ChevronLeft size={19} />
-                  </button>
-
-                  <button
-                    aria-label="Next page"
-                    className="icon-button pagination__button"
-                    disabled={transactionsPage.last}
-                    onClick={() => changePage(currentPage + 1)}
-                    type="button"
-                  >
-                    <ChevronRight size={19} />
-                  </button>
-                </div>
-              </footer>
-            )}
-          </>
+                    </Button>
+                  ),
+                },
+              ] satisfies DataTableColumn<FinancialTransaction>[]
+            }
+            pagination={{
+              page: transactionsPage.page,
+              totalPages: transactionsPage.totalPages,
+              first: transactionsPage.first,
+              last: transactionsPage.last,
+              onPageChange: changePage,
+            }}
+            rowKey={(transaction) => transaction.id}
+            rows={transactionsPage.content}
+          />
         )}
-      </section>
+      </GlassCard>
 
-      {createDialogOpen && (
-        <div className="modal-backdrop">
-          <section
-            aria-labelledby="create-transaction-title"
-            aria-modal="true"
-            className="transaction-dialog"
-            role="dialog"
-          >
-            <header className="transaction-dialog__header">
-              <div>
-                <p className="eyebrow">Manual transaction</p>
-                <h2 id="create-transaction-title">Add transaction</h2>
-              </div>
-              <button
-                aria-label="Close dialog"
-                className="icon-button"
-                onClick={closeCreateDialog}
-                type="button"
-              >
-                <X size={21} />
-              </button>
-            </header>
+      <Modal
+        dialogClassName="transaction-dialog"
+        eyebrow="Manual transaction"
+        onClose={closeCreateDialog}
+        open={createDialogOpen}
+        title="Add transaction"
+        titleId="create-transaction-title"
+      >
 
             <form
               className="transaction-dialog__form"
@@ -951,53 +941,36 @@ function TransactionsPage() {
               </label>
 
               <footer className="transaction-dialog__actions">
-                <button
-                  className="button button--secondary"
+                <Button
                   disabled={submitting}
                   onClick={closeCreateDialog}
-                  type="button"
+                  variant="secondary"
                 >
                   Cancel
-                </button>
-                <button
-                  className="button button--primary"
+                </Button>
+                <Button
                   disabled={submitting}
                   type="submit"
+                  variant="primary"
                 >
                   {submitting ? 'Creating…' : 'Create transaction'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
-        </div>
-      )}
+      </Modal>
 
-      {detailsDialogOpen && (
-        <div className="modal-backdrop">
-          <section
-            aria-labelledby="transaction-details-title"
-            aria-modal="true"
-            className="transaction-dialog"
-            role="dialog"
-          >
-            <header className="transaction-dialog__header">
-              <div>
-                <p className="eyebrow">Transaction details</p>
-                <h2 id="transaction-details-title">
-                  {selectedTransaction?.merchant ||
-                    selectedTransaction?.description ||
-                    'Transaction'}
-                </h2>
-              </div>
-              <button
-                aria-label="Close dialog"
-                className="icon-button"
-                onClick={closeDetailsDialog}
-                type="button"
-              >
-                <X size={21} />
-              </button>
-            </header>
+      <Modal
+        dialogClassName="transaction-dialog"
+        eyebrow="Transaction details"
+        onClose={closeDetailsDialog}
+        open={detailsDialogOpen}
+        title={
+          selectedTransaction?.merchant ||
+          selectedTransaction?.description ||
+          'Transaction'
+        }
+        titleId="transaction-details-title"
+      >
 
             {detailsLoading ? (
               <div className="accounts-loading accounts-loading--dialog">
@@ -1103,31 +1076,26 @@ function TransactionsPage() {
                     </label>
 
                     <footer className="transaction-dialog__actions">
-                      <button
-                        className="button button--secondary"
+                      <Button
                         disabled={submitting}
                         onClick={closeDetailsDialog}
-                        type="button"
+                        variant="secondary"
                       >
                         Close
-                      </button>
-                      <button
-                        className="button button--primary"
+                      </Button>
+                      <Button
                         disabled={!selectedCategoryId || submitting}
                         type="submit"
+                        variant="primary"
                       >
-                        {submitting
-                          ? 'Updating…'
-                          : 'Update category'}
-                      </button>
+                        {submitting ? 'Updating…' : 'Update category'}
+                      </Button>
                     </footer>
                   </form>
                 </div>
               )
             )}
-          </section>
-        </div>
-      )}
+      </Modal>
     </div>
   )
 }

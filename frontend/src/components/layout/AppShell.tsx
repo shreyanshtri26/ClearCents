@@ -8,8 +8,10 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   PiggyBank,
   ReceiptText,
+  Sun,
   UserRoundCog,
   X,
 } from 'lucide-react'
@@ -39,11 +41,34 @@ function formatUnreadCount(unreadCount: number) {
   return unreadCount > 99 ? '99+' : String(unreadCount)
 }
 
+type ThemeMode = 'dark' | 'light'
+
+const THEME_STORAGE_KEY = 'clearcents_theme'
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') {
+    return 'dark'
+  }
+
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+  return stored === 'light' ? 'light' : 'dark'
+}
+
 function AppShell() {
   const { user, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
   const [unreadNotificationCount, setUnreadNotificationCount] =
     useState(0)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  }
 
   const refreshUnreadNotificationCount = useCallback(async () => {
     try {
@@ -155,6 +180,22 @@ function AppShell() {
         </nav>
 
         <div className="sidebar__footer">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={
+              theme === 'dark'
+                ? 'Switch to Institutional Light theme'
+                : 'Switch to Executive Dark theme'
+            }
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            <span>
+              {theme === 'dark' ? 'Institutional Light' : 'Executive Dark'}
+            </span>
+          </button>
+
           <div className="user-summary">
             <span className="user-summary__avatar">{initials}</span>
 
@@ -201,23 +242,38 @@ function AppShell() {
             <span>ClearCents</span>
           </NavLink>
 
-          <NavLink
-            className="icon-button mobile-notification-link"
-            to="/notifications"
-            aria-label={
-              unreadNotificationCount > 0
-                ? `Notifications, ${unreadNotificationCount} unread`
-                : 'Notifications'
-            }
-          >
-            <Bell size={21} />
+          <div className="mobile-header__actions">
+            <button
+              className="icon-button"
+              type="button"
+              aria-label={
+                theme === 'dark'
+                  ? 'Switch to Institutional Light theme'
+                  : 'Switch to Executive Dark theme'
+              }
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
 
-            {unreadNotificationCount > 0 && (
-              <span className="mobile-notification-badge">
-                {formatUnreadCount(unreadNotificationCount)}
-              </span>
-            )}
-          </NavLink>
+            <NavLink
+              className="icon-button mobile-notification-link"
+              to="/notifications"
+              aria-label={
+                unreadNotificationCount > 0
+                  ? `Notifications, ${unreadNotificationCount} unread`
+                  : 'Notifications'
+              }
+            >
+              <Bell size={21} />
+
+              {unreadNotificationCount > 0 && (
+                <span className="mobile-notification-badge">
+                  {formatUnreadCount(unreadNotificationCount)}
+                </span>
+              )}
+            </NavLink>
+          </div>
         </header>
 
         <main className="page-content">

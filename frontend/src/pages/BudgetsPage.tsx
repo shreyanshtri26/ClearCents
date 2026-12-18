@@ -9,10 +9,17 @@ import {
   RefreshCw,
   Target,
   TriangleAlert,
-  X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import {
+  Button,
+  EmptyState,
+  GlassCard,
+  Modal,
+  StatusBadge,
+  type StatusTone,
+} from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import { budgetApi } from '../services/budgetApi'
 import { categoryApi } from '../services/categoryApi'
@@ -82,6 +89,18 @@ function formatStatus(status: BudgetStatus) {
   }
 
   return 'Exceeded'
+}
+
+function getBudgetTone(status: BudgetStatus): StatusTone {
+  if (status === 'ON_TRACK') {
+    return 'success'
+  }
+
+  if (status === 'WARNING') {
+    return 'warning'
+  }
+
+  return 'danger'
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -390,31 +409,29 @@ function BudgetsPage() {
         </div>
 
         <div className="page-actions">
-          <button
-            className="button button--secondary"
+          <Button
+            icon={<RefreshCw size={17} />}
             onClick={refreshBudgets}
-            type="button"
+            variant="secondary"
           >
-            <RefreshCw size={17} />
             Refresh
-          </button>
+          </Button>
 
-          <button
-            className="button button--primary"
+          <Button
             disabled={
               availableCategories.length === 0 ||
               Boolean(categoryError)
             }
+            icon={<Plus size={18} />}
             onClick={openCreateDialog}
-            type="button"
+            variant="primary"
           >
-            <Plus size={18} />
             Add budget
-          </button>
+          </Button>
         </div>
       </header>
 
-      <section className="content-card budget-month-card">
+      <GlassCard className="budget-month-card">
         <form className="budget-month-form" onSubmit={handleMonthSubmit}>
           <label>
             <CalendarDays size={18} />
@@ -427,16 +444,16 @@ function BudgetsPage() {
             />
           </label>
 
-          <button className="button button--secondary" type="submit">
+          <Button type="submit" variant="secondary">
             View month
-          </button>
+          </Button>
         </form>
 
         <p>
           Showing budget activity for{' '}
           <strong>{formatMonth(appliedMonth)}</strong>.
         </p>
-      </section>
+      </GlassCard>
 
       {categoryError && (
         <div className="form-message form-message--error" role="alert">
@@ -498,42 +515,32 @@ function BudgetsPage() {
         </article>
       </section>
 
-      <section className="content-card budgets-card">
-        <header className="content-card__header">
-          <div>
-            <h2>{formatMonth(appliedMonth)} budgets</h2>
-            <p>
-              Spending totals include processed expense transactions across
-              all your accounts.
-            </p>
-          </div>
-        </header>
-
+      <GlassCard
+        className="budgets-card"
+        subtitle="Spending totals include processed expense transactions across all your accounts."
+        title={`${formatMonth(appliedMonth)} budgets`}
+      >
         {loading ? (
           <div className="budgets-loading">
             <span className="budgets-loading__spinner" />
             <p>Loading budgets…</p>
           </div>
         ) : budgetPage.content.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state__icon">
-              <PiggyBank size={27} />
-            </span>
-            <h3>No budgets for this month</h3>
-            <p>
-              Add a category budget to begin comparing planned and actual
-              spending.
-            </p>
-            <button
-              className="button button--primary"
-              disabled={availableCategories.length === 0}
-              onClick={openCreateDialog}
-              type="button"
-            >
-              <Plus size={18} />
-              Add budget
-            </button>
-          </div>
+          <EmptyState
+            action={
+              <Button
+                disabled={availableCategories.length === 0}
+                icon={<Plus size={18} />}
+                onClick={openCreateDialog}
+                variant="primary"
+              >
+                Add budget
+              </Button>
+            }
+            description="Add a category budget to begin comparing planned and actual spending."
+            icon={<PiggyBank size={27} />}
+            title="No budgets for this month"
+          />
         ) : (
           <>
             <div className="budget-list">
@@ -612,22 +619,20 @@ function BudgetsPage() {
                       </strong>
                       <span>Monthly limit</span>
 
-                      <span
-                        className={`budget-status budget-status--${status.toLowerCase()}`}
-                      >
+                      <StatusBadge tone={getBudgetTone(status)}>
                         {formatStatus(status)}
-                      </span>
+                      </StatusBadge>
                     </div>
 
-                    <button
+                    <Button
                       aria-label={`Manage ${budget.categoryName} budget`}
-                      className="button button--secondary budget-row__action"
+                      className="budget-row__action"
+                      icon={<Pencil size={16} />}
                       onClick={() => void openEditDialog(budget.id)}
-                      type="button"
+                      variant="secondary"
                     >
-                      <Pencil size={16} />
                       Manage
-                    </button>
+                    </Button>
                   </article>
                 )
               })}
@@ -664,39 +669,22 @@ function BudgetsPage() {
             )}
           </>
         )}
-      </section>
+      </GlassCard>
 
-      {dialogMode && (
-        <div className="modal-backdrop">
-          <section
-            aria-labelledby="budget-dialog-title"
-            aria-modal="true"
-            className="budget-dialog"
-            role="dialog"
-          >
-            <header className="budget-dialog__header">
-              <div>
-                <p className="eyebrow">
-                  {dialogMode === 'create'
-                    ? 'New monthly budget'
-                    : 'Budget details'}
-                </p>
-                <h2 id="budget-dialog-title">
-                  {dialogMode === 'create'
-                    ? 'Add a budget'
-                    : selectedBudget?.categoryName || 'Loading budget'}
-                </h2>
-              </div>
-
-              <button
-                aria-label="Close dialog"
-                className="icon-button"
-                onClick={closeDialog}
-                type="button"
-              >
-                <X size={21} />
-              </button>
-            </header>
+      <Modal
+        dialogClassName="budget-dialog"
+        eyebrow={
+          dialogMode === 'create' ? 'New monthly budget' : 'Budget details'
+        }
+        onClose={closeDialog}
+        open={Boolean(dialogMode)}
+        title={
+          dialogMode === 'create'
+            ? 'Add a budget'
+            : selectedBudget?.categoryName || 'Loading budget'
+        }
+        titleId="budget-dialog-title"
+      >
 
             {dialogLoading ? (
               <div className="budgets-loading budgets-loading--dialog">
@@ -822,44 +810,40 @@ function BudgetsPage() {
 
                 <footer className="budget-dialog__actions">
                   {dialogMode === 'edit' && selectedBudget && (
-                    <button
-                      className="button button--danger"
+                    <Button
                       disabled={submitting}
                       onClick={() => void handleDeleteBudget()}
-                      type="button"
+                      variant="danger"
                     >
                       Delete budget
-                    </button>
+                    </Button>
                   )}
 
                   <div>
-                    <button
-                      className="button button--secondary"
+                    <Button
                       disabled={submitting}
                       onClick={closeDialog}
-                      type="button"
+                      variant="secondary"
                     >
                       Cancel
-                    </button>
+                    </Button>
 
-                    <button
-                      className="button button--primary"
+                    <Button
                       disabled={submitting}
                       type="submit"
+                      variant="primary"
                     >
                       {submitting
                         ? 'Saving…'
                         : dialogMode === 'create'
                           ? 'Create budget'
                           : 'Save changes'}
-                    </button>
+                    </Button>
                   </div>
                 </footer>
               </form>
             )}
-          </section>
-        </div>
-      )}
+      </Modal>
     </div>
   )
 }
