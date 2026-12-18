@@ -20,7 +20,7 @@ function formatDate(value: string) {
 
 function ProfilePage() {
   const { user, updateProfile } = useAuth()
-  const [email, setEmail] = useState(user?.email ?? '')
+  const [username, setUsername] = useState(user?.username ?? '')
   const [isSaving, setIsSaving] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
@@ -32,12 +32,12 @@ function ProfilePage() {
     setIsSaving(true)
 
     try {
-      await updateProfile({ email: email.trim() })
-      setSuccessMessage('Your profile email was updated successfully.')
+      await updateProfile({ username: username.trim() })
+      setSuccessMessage('Your name was updated successfully.')
     } catch (error: unknown) {
       if (error instanceof ApiError) {
         setErrorMessage(
-          error.fieldErrors.email ||
+          error.fieldErrors.username ||
             error.message ||
             'Your profile could not be updated.',
         )
@@ -60,7 +60,7 @@ function ProfilePage() {
           <p className="eyebrow">Account settings</p>
           <h1>Your profile</h1>
           <p className="page-heading__description">
-            Review your ClearCents identity and update your contact email.
+            Review your ClearCents identity and change your display name.
           </p>
         </div>
       </header>
@@ -108,25 +108,17 @@ function ProfilePage() {
 
           <form className="profile-form" onSubmit={handleSubmit}>
             <label className="form-field">
-              Username
-              <span className="form-control profile-control--read-only">
-                <UserRound size={18} />
-                <input value={user.username} disabled />
-              </span>
-              <small>Usernames cannot be changed.</small>
-            </label>
-
-            <label className="form-field">
-              Email address
+              Name
               <span className="form-control">
-                <Mail size={18} />
+                <UserRound size={18} />
                 <input
-                  type="email"
-                  autoComplete="email"
+                  autoComplete="username"
                   required
-                  value={email}
+                  minLength={3}
+                  maxLength={100}
+                  value={username}
                   onChange={(event) => {
-                    setEmail(event.target.value)
+                    setUsername(event.target.value)
                     setSuccessMessage('')
                     setErrorMessage('')
                   }}
@@ -134,17 +126,26 @@ function ProfilePage() {
               </span>
             </label>
 
+            <label className="form-field">
+              Email address
+              <span className="form-control profile-control--read-only">
+                <Mail size={18} />
+                <input value={user.email} disabled />
+              </span>
+              <small>Email cannot be changed.</small>
+            </label>
+
             <Button
               className="profile-submit"
               disabled={
                 isSaving ||
-                !email.trim() ||
-                email.trim() === user.email
+                username.trim().length < 3 ||
+                username.trim() === user.username
               }
               type="submit"
               variant="primary"
             >
-              {isSaving ? 'Saving…' : 'Save email'}
+              {isSaving ? 'Saving…' : 'Save name'}
             </Button>
           </form>
         </section>

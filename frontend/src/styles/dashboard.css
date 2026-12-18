@@ -1,6 +1,12 @@
 .dashboard-actions {
   flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: flex-end;
+}
+
+.dashboard-actions .button {
+  height: 43px;
+  white-space: nowrap;
 }
 
 .dashboard-month-field {

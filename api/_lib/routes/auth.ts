@@ -240,21 +240,22 @@ export async function handleAuthRoutes(
     }
 
     if (req.method === 'PUT') {
-      const body = await readJsonBody<{ email?: string }>(req)
-      const email = typeof body.email === 'string' ? body.email.trim() : ''
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
-        throw new ApiHttpError(400, 'Please enter a valid email address.', {
-          email: 'Invalid email address.',
+      const body = await readJsonBody<{ username?: string }>(req)
+      const username =
+        typeof body.username === 'string' ? body.username.trim() : ''
+      if (username.length < 3 || username.length > 100) {
+        throw new ApiHttpError(400, 'Username must be between 3 and 100 characters.', {
+          username: 'Username must be between 3 and 100 characters.',
         })
       }
 
       try {
         const { rows } = await getPool().query<UserRow>(
           `UPDATE clearcents_user
-           SET email = $1
+           SET username = $1
            WHERE id = $2
            RETURNING id, username, email, password_hash, user_role, currency, created_at`,
-          [email, userId],
+          [username, userId],
         )
         if (!rows[0]) {
           throw new ApiHttpError(404, 'User not found.')
@@ -262,7 +263,7 @@ export async function handleAuthRoutes(
         sendJson(res, 200, toUserProfile(rows[0]))
       } catch (error: unknown) {
         if ((error as { code?: string })?.code === '23505') {
-          throw new ApiHttpError(409, 'Email address is already in use.')
+          throw new ApiHttpError(409, 'Username is already taken.')
         }
         throw error
       }

@@ -13,7 +13,7 @@ export interface RegisterRequest {
 }
 
 export interface UpdateProfileRequest {
-  email: string
+  username: string
 }
 
 export interface AuthResponse {

@@ -366,8 +366,10 @@ a:focus-visible {
 }
 
 .app-shell--collapsed .sidebar__header {
+  flex-direction: column;
   justify-content: center;
-  padding: 20px 14px;
+  gap: 8px;
+  padding: 14px;
 }
 
 .app-shell--collapsed .navigation-link {
@@ -590,12 +592,12 @@ a:focus-visible {
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  color: #FAF5E9;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  background: rgba(186, 255, 57, 0.12);
+  border: 1px solid rgba(186, 255, 57, 0.55);
   border-radius: 9px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   cursor: pointer;
   transition:
     background 160ms ease,
@@ -624,10 +626,10 @@ a:focus-visible {
   place-items: center;
   color: #09090b;
   background: #baff39;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid #FFFFFF;
   border-radius: 50%;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
 .user-summary__details {
@@ -645,12 +647,13 @@ a:focus-visible {
 
 .user-summary__details strong {
   color: #FFFFFF;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .user-summary__details small {
-  color: #A8A6A0;
-  font-size: 0.74rem;
+  color: #FAF5E9;
+  font-size: 0.78rem;
 }
 
 .sidebar__close,
@@ -1177,6 +1180,10 @@ a:focus-visible {
 
   .sidebar--open {
     transform: translateX(0);
+  }
+
+  .sidebar__toggle {
+    display: none;
   }
 
   .sidebar__close {
