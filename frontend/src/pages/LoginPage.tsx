@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, LockKeyhole, UserRound } from 'lucide-react'
+import { ArrowRight, Info, LockKeyhole, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui'
@@ -46,7 +46,27 @@ function LoginPage() {
     <div className="auth-card">
       <header className="auth-card__header">
         <p className="eyebrow">Welcome back</p>
-        <h1>Sign in to ClearCents</h1>
+        <h1>
+          Sign in to ClearCents
+          <span className="demo-hint" tabIndex={0}>
+            <Info size={18} />
+            <span className="demo-hint__card" role="tooltip">
+              <strong>Portfolio project — demo account</strong>
+              Username: <code>demo</code> (or <code>demo@clearcents.app</code>)
+              <br />
+              Password: <code>ClearCents#2026</code>
+              <button
+                onClick={() => {
+                  setUsername('demo')
+                  setPassword('ClearCents#2026')
+                }}
+                type="button"
+              >
+                Fill demo credentials
+              </button>
+            </span>
+          </span>
+        </h1>
         <p>Enter your username and password to continue.</p>
       </header>
 
@@ -61,26 +81,6 @@ function LoginPage() {
           {errorMessage}
         </div>
       )}
-
-      <div className="demo-credentials">
-        <p>
-          <strong>Portfolio project.</strong> Use the demo account to explore:
-        </p>
-        <p>
-          Username: <code>demo</code> (or <code>demo@clearcents.app</code>)
-          <br />
-          Password: <code>ClearCents#2026</code>
-        </p>
-        <button
-          onClick={() => {
-            setUsername('demo')
-            setPassword('ClearCents#2026')
-          }}
-          type="button"
-        >
-          Fill demo credentials
-        </button>
-      </div>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <label className="form-field">

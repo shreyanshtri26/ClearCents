@@ -624,14 +624,6 @@ a:focus-visible {
     2px 0 30px -10px rgba(186, 255, 57, 0.05);
 }
 
-:root[data-theme="light"] .sidebar {
-  color: #ffffff;
-  background: linear-gradient(180deg, #09090b 0%, #111113 100%);
-  border-right: 1px solid rgba(110, 110, 110, 0.32);
-  box-shadow:
-    16px 0 48px -20px rgba(0, 0, 0, 0.15),
-    2px 0 30px -10px rgba(0, 155, 77, 0.08);
-}
 
 .sidebar__header {
   min-height: 92px;
@@ -805,7 +797,7 @@ a:focus-visible {
   font-size: 0.78rem;
 }
 
-.sidebar__close,
+.sidebar .sidebar__close,
 .mobile-header {
   display: none;
 }
@@ -1331,11 +1323,11 @@ a:focus-visible {
     transform: translateX(0);
   }
 
-  .sidebar__toggle {
+  .sidebar .sidebar__toggle {
     display: none;
   }
 
-  .sidebar__close {
+  .sidebar .sidebar__close {
     display: inline-grid;
     color: #ffffff;
   }
@@ -1581,9 +1573,17 @@ a:focus-visible {
 
 /* Guest preview: blurred, click-blocked content with a sign-in toast */
 .app-shell--guest .page-content {
-  filter: blur(7px) saturate(0.9);
   pointer-events: none;
   user-select: none;
+}
+
+/* Teaser: heading, summary cards and charts stay readable; transactions/budgets blur */
+.app-shell--guest .page-content .dashboard-grid:not(.mb-5) {
+  filter: blur(7px) saturate(0.9);
+}
+
+.app-shell--guest .page-content .dashboard-actions {
+  opacity: 0.55;
 }
 
 .app-shell--guest .sidebar__navigation,
@@ -1622,4 +1622,19 @@ a:focus-visible {
 
 @keyframes guest-toast-in {
   from { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+/* Light theme: hero card stays a solid, readable green */
+:root[data-theme="light"] .summary-card--hero {
+  background: linear-gradient(135deg, #009b4d 0%, #007a3d 100%);
+  border-color: #007a3d;
+  box-shadow: 0 20px 40px -18px rgba(0, 122, 61, 0.55);
+}
+
+:root[data-theme="light"] .summary-card--hero .summary-card__label {
+  color: #baff39;
+}
+
+:root[data-theme="light"] .summary-card--hero .summary-card__helper {
+  color: #faf5e9;
 }
