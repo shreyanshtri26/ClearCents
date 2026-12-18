@@ -48,7 +48,7 @@ function formatUnreadCount(unreadCount: number) {
 
 type ThemeMode = 'dark' | 'light'
 
-const THEME_STORAGE_KEY = 'clearcents_theme'
+const THEME_STORAGE_KEY = 'clearcents_theme_v2'
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') {
