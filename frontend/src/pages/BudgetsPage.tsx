@@ -142,7 +142,7 @@ function BudgetsPage() {
 
     categoryApi
       .getCategories()
-      .then((response) => {
+      .then((response: Category[]) => {
         if (active) {
           setCategories(response)
           setCategoryError(null)
@@ -342,7 +342,7 @@ function BudgetsPage() {
       setSelectedBudget(null)
       setCurrentPage(0)
       refreshBudgets()
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFieldErrors(error.fieldErrors)
         setFormMessage(error.message)

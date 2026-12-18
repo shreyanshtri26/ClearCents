@@ -85,7 +85,7 @@ function NotificationsPage() {
 
     notificationApi
       .getNotifications(unreadOnly, currentPage, PAGE_SIZE)
-      .then((pageResponse) => {
+      .then((pageResponse: NotificationPageResponse) => {
         if (!active) {
           return
         }

@@ -183,7 +183,7 @@ function TransactionsPage() {
 
     transactionApi
       .getTransactions(toTransactionFilter(appliedFilters, currentPage))
-      .then((response) => {
+      .then((response: PageResponse<FinancialTransaction>) => {
         if (!active) {
           return
         }

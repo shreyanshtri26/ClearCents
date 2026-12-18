@@ -45,7 +45,7 @@ export function formatApiErrorMessage(error: unknown, fallback: string) {
       )
     }
 
-    return error.message
+    return error.message ?? fallback
   }
 
   return fallback

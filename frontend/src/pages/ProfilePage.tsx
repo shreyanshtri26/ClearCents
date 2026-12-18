@@ -34,7 +34,7 @@ function ProfilePage() {
     try {
       await updateProfile({ email: email.trim() })
       setSuccessMessage('Your profile email was updated successfully.')
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof ApiError) {
         setErrorMessage(
           error.fieldErrors.email ||

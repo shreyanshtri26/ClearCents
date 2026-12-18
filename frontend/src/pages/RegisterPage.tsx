@@ -65,7 +65,7 @@ function RegisterPage() {
           message: 'Your ClearCents account was created. You can now sign in.',
         },
       })
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFieldErrors(error.fieldErrors)
       }

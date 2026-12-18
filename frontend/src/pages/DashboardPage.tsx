@@ -164,7 +164,7 @@ async function getAllAccounts() {
 
   return [
     ...firstPage.content,
-    ...remainingPages.flatMap((page) => page.content),
+    ...remainingPages.flatMap((page: { content: FinancialAccount[] }) => page.content),
   ]
 }
 
@@ -213,7 +213,7 @@ function DashboardPage() {
               : null
 
           const cashFlowSeries: CashFlowSeriesPoint[] = cashFlowResults.map(
-            (entry, index) => {
+            (entry: CashFlowResponse, index: number) => {
               const monthKey = trailingMonths[index]
               return {
                 month: monthKey,

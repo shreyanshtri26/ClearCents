@@ -99,7 +99,7 @@ function AppShell() {
 
     notificationApi
       .getUnreadCount()
-      .then((response) => {
+      .then((response: { unreadCount: number }) => {
         if (active) {
           setUnreadNotificationCount(response.unreadCount)
         }

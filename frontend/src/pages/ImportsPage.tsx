@@ -169,13 +169,13 @@ function ImportsPage() {
 
     accountApi
       .getAccounts(0, 100)
-      .then((response) => {
+      .then((response: { content: FinancialAccount[] }) => {
         if (!active) {
           return
         }
 
         const activeAccounts = response.content.filter(
-          (account) => account.status === 'ACTIVE',
+          (account: FinancialAccount) => account.status === 'ACTIVE',
         )
 
         setAccounts(activeAccounts)
@@ -223,7 +223,7 @@ function ImportsPage() {
     const intervalId = window.setInterval(() => {
       transactionImportApi
         .getImport(trackedImportId)
-        .then((response) => {
+        .then((response: TransactionImport) => {
           if (active) {
             setTrackedImport(response)
             setJobHistory((current) => upsertTrackedJob(current, response))

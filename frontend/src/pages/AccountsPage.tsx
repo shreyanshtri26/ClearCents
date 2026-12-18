@@ -102,7 +102,7 @@ function AccountsPage() {
 
     accountApi
       .getAccounts(currentPage, PAGE_SIZE)
-      .then((response) => {
+      .then((response: PageResponse<FinancialAccount>) => {
         if (!active) {
           return
         }
@@ -214,7 +214,7 @@ function AccountsPage() {
       setSelectedAccount(null)
       setLoading(true)
       await refreshAccounts(currentPage)
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFieldErrors(error.fieldErrors)
         setFormMessage(error.message)

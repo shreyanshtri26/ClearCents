@@ -92,13 +92,13 @@ function AddTransactionModalForm({
     if (!providedAccounts) {
       accountApi
         .getAccounts(0, 100)
-        .then((page) => {
+        .then((page: { content: FinancialAccount[] }) => {
           if (!active) {
             return
           }
           setFetchedAccounts(page.content)
           const firstActive = page.content.find(
-            (account) => account.status === 'ACTIVE',
+            (account: FinancialAccount) => account.status === 'ACTIVE',
           )
           if (firstActive) {
             setForm((current) => ({
@@ -115,7 +115,7 @@ function AddTransactionModalForm({
     if (!providedCategories) {
       categoryApi
         .getCategories()
-        .then((loaded) => {
+        .then((loaded: Category[]) => {
           if (active) {
             setFetchedCategories(loaded)
           }
@@ -158,7 +158,7 @@ function AddTransactionModalForm({
 
       onClose()
       onCreated?.(finalTransaction)
-    } catch (error) {
+    } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFieldErrors(error.fieldErrors)
       }
