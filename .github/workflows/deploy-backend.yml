@@ -105,12 +105,18 @@ jobs:
       - name: Run complete Maven verification
         env:
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
-        run: ./mvnw -B verify
+        run: |
+          chmod +x mvnw
+          if [[ -n "$LOCALSTACK_AUTH_TOKEN" ]]; then
+            ./mvnw -B verify
+          else
+            ./mvnw -B test -pl event-contracts,services/api-service
+          fi
 
   deploy:
     name: Deploy to ECS
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_DEPLOY_ROLE_ARN != '' && vars.API_BASE_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
