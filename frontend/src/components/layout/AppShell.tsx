@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { notificationApi } from '../../services/notificationApi'
 import { ClearCentsLogo } from '../brand/ClearCentsLogo'
@@ -60,7 +60,6 @@ function getInitialTheme(): ThemeMode {
 
 function AppShell() {
   const { user, logout } = useAuth()
-  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
