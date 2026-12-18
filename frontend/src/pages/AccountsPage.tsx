@@ -18,6 +18,8 @@ import {
   Modal,
   StatusBadge,
 } from '../components/ui'
+import { useAuth } from '../auth/useAuth'
+import { currencyIconElement } from '../utils/currencyIcon'
 import { accountApi } from '../services/accountApi'
 import { ApiError } from '../services/apiClient'
 import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
@@ -82,6 +84,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 function AccountsPage() {
+  const { user } = useAuth()
   const [accountsPage, setAccountsPage] =
     useState<PageResponse<FinancialAccount>>(EMPTY_PAGE)
   const [currentPage, setCurrentPage] = useState(0)
@@ -548,7 +551,7 @@ function AccountsPage() {
                   <label className="form-field">
                     Opening balance
                     <div className="form-control">
-                      <CircleDollarSign size={18} />
+                      {currencyIconElement(user?.currency)}
                       <input
                         onChange={(event) =>
                           setForm((current) => ({

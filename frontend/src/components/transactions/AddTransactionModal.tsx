@@ -1,6 +1,5 @@
 import {
   CalendarDays,
-  CircleDollarSign,
   Landmark,
   ReceiptText,
   Store,
@@ -18,6 +17,8 @@ import {
   type FinancialTransaction,
   type TransactionType,
 } from '../../types/transaction'
+import { useAuth } from '../../auth/useAuth'
+import { currencyIconElement } from '../../utils/currencyIcon'
 import { formatApiErrorMessage } from '../../utils/formatters'
 import { Button, Modal } from '../ui'
 
@@ -82,6 +83,9 @@ function AddTransactionModalForm({
       activeAccounts[0] ? String(activeAccounts[0].id) : '',
     ),
   )
+  const { user } = useAuth()
+  // Icon follows the selected account's currency, falling back to the user's base currency.
+  const selectedAccount = accounts.find((a) => String(a.id) === form.accountId)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -231,7 +235,7 @@ function AddTransactionModalForm({
         <label className="form-field">
           Amount
           <div className="form-control">
-            <CircleDollarSign size={18} />
+            {currencyIconElement(selectedAccount?.currency ?? user?.currency)}
             <input
               min="0.01"
               onChange={(event) =>

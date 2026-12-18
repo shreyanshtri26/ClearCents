@@ -2,7 +2,6 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  CircleDollarSign,
   FileUp,
   Gauge,
   LoaderCircle,
@@ -47,6 +46,7 @@ import type {
   ProcessingStatus,
 } from '../types/transaction'
 import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
+import { getCurrencyIcon } from '../utils/currencyIcon'
 import { getGuestDashboardData } from '../utils/guestSample'
 
 interface DashboardData {
@@ -507,7 +507,7 @@ function DashboardPage() {
         <StatCard
           helperText={`Across ${activeAccounts.length} active account${activeAccounts.length === 1 ? '' : 's'}`}
           hero
-          icon={CircleDollarSign}
+          icon={getCurrencyIcon(currency)}
           label="Total net balance"
           tone="blue"
           value={formatCurrency(totalBalance, currency)}
