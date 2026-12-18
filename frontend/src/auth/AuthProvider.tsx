@@ -7,6 +7,7 @@ import type {
   UserProfile,
 } from '../types/auth'
 import * as authApi from '../services/authApi'
+import { SESSION_EXPIRED_EVENT } from '../services/apiClient'
 import { tokenStorage } from '../services/tokenStorage'
 import { AuthContext } from './AuthContext'
 
@@ -44,6 +45,18 @@ function AuthProvider({ children }: PropsWithChildren) {
       active = false
     }
   }, [shouldRestoreSession])
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null)
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+    }
+  }, [])
 
   const login = useCallback(async (request: LoginRequest) => {
     const tokens = await authApi.login(request)

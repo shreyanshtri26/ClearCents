@@ -27,17 +27,22 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route index element={<DashboardPage />} />
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="budgets" element={<BudgetsPage />} />
           <Route path="imports" element={<ImportsPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="alerts" element={<NotificationsPage />} />
+          <Route
+            path="notifications"
+            element={<Navigate to="/alerts" replace />}
+          />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   )
 }

@@ -12,6 +12,7 @@ import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import type { SupportedCurrency } from '../types/auth'
+import { formatApiErrorMessage } from '../utils/formatters'
 
 const supportedCurrencies: SupportedCurrency[] = [
   'USD',
@@ -66,11 +67,14 @@ function RegisterPage() {
       })
     } catch (error) {
       if (error instanceof ApiError) {
-        setErrorMessage(error.message)
         setFieldErrors(error.fieldErrors)
-      } else {
-        setErrorMessage('ClearCents could not create the account.')
       }
+      setErrorMessage(
+        formatApiErrorMessage(
+          error,
+          'ClearCents could not create the account.',
+        ),
+      )
     } finally {
       setSubmitting(false)
     }
@@ -166,7 +170,19 @@ function RegisterPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
           </span>
-          <small className="field-hint">Use between 10 and 64 characters.</small>
+          <small
+            className={
+              password.length > 0 && (password.length < 10 || password.length > 64)
+                ? 'field-error'
+                : 'field-hint'
+            }
+          >
+            {password.length === 0
+              ? 'Use between 10 and 64 characters.'
+              : password.length < 10
+                ? `${password.length}/10 minimum characters`
+                : `${password.length}/64 characters — valid length`}
+          </small>
           {fieldErrors.password && (
             <small className="field-error">{fieldErrors.password}</small>
           )}

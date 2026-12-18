@@ -12,8 +12,8 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useAppShell } from '../components/layout/useAppShell'
 import { Button } from '../components/ui'
-import { ApiError } from '../services/apiClient'
 import { notificationApi } from '../services/notificationApi'
+import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
 import type {
   Notification,
   NotificationPageResponse,
@@ -32,14 +32,7 @@ const EMPTY_PAGE: NotificationPageResponse = {
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
-}
-
-function formatCurrency(value: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-  }).format(Number(value))
+  return formatApiErrorMessage(error, fallback)
 }
 
 function formatDateTime(value: string) {

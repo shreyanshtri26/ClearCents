@@ -4,12 +4,16 @@ export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
 
 export interface StatusBadgeProps {
   tone?: StatusTone
+  pulse?: boolean
+  icon?: ReactNode
   className?: string
   children: ReactNode
 }
 
 export function StatusBadge({
   tone = 'neutral',
+  pulse = false,
+  icon,
   className,
   children,
 }: StatusBadgeProps) {
@@ -17,5 +21,11 @@ export function StatusBadge({
     .filter(Boolean)
     .join(' ')
 
-  return <span className={classes}>{children}</span>
+  return (
+    <span className={classes}>
+      {pulse && <span aria-hidden="true" className="ui-status-badge__dot" />}
+      {icon}
+      <span>{children}</span>
+    </span>
+  )
 }

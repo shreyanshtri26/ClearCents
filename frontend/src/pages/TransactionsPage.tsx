@@ -1,18 +1,17 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarDays,
-  CircleDollarSign,
+  CheckCircle2,
   Filter,
-  Landmark,
   Plus,
   ReceiptText,
   RefreshCw,
-  Store,
   Tag,
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { useAppShell } from '../components/layout/useAppShell'
+import { AddTransactionModal } from '../components/transactions/AddTransactionModal'
 import {
   Button,
   DataTable,
@@ -24,7 +23,6 @@ import {
   type StatusTone,
 } from '../components/ui'
 import { accountApi } from '../services/accountApi'
-import { ApiError } from '../services/apiClient'
 import { categoryApi } from '../services/categoryApi'
 import { transactionApi } from '../services/transactionApi'
 import type { FinancialAccount } from '../types/account'
@@ -38,6 +36,7 @@ import {
   type TransactionPageResponse,
   type TransactionType,
 } from '../types/transaction'
+import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
 
 const PAGE_SIZE = 15
 
@@ -60,15 +59,6 @@ interface FilterForm {
   toDate: string
 }
 
-interface CreateForm {
-  accountId: string
-  transactionType: TransactionType
-  amount: string
-  merchant: string
-  description: string
-  transactionDate: string
-}
-
 const EMPTY_FILTERS: FilterForm = {
   accountId: '',
   categoryId: '',
@@ -76,47 +66,6 @@ const EMPTY_FILTERS: FilterForm = {
   processingStatus: '',
   fromDate: '',
   toDate: '',
-}
-
-function getToday() {
-  const today = new Date()
-  const year = today.getFullYear()
-  const month = String(today.getMonth() + 1).padStart(2, '0')
-  const day = String(today.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
-}
-
-function createEmptyTransactionForm(): CreateForm {
-  return {
-    accountId: '',
-    transactionType: 'EXPENSE',
-    amount: '',
-    merchant: '',
-    description: '',
-    transactionDate: getToday(),
-  }
-}
-
-function formatCurrency(
-  value: number,
-  currency: string,
-  transactionType?: TransactionType,
-) {
-  const amount = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-  }).format(Number(value))
-
-  if (transactionType === 'EXPENSE') {
-    return `−${amount}`
-  }
-
-  if (transactionType === 'INCOME') {
-    return `+${amount}`
-  }
-
-  return amount
 }
 
 function getProcessingStatusTone(status: ProcessingStatus): StatusTone {
@@ -146,21 +95,13 @@ function formatLabel(value: string) {
     .join(' ')
 }
 
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
-}
-
 function toTransactionFilter(
   filters: FilterForm,
   page: number,
 ): TransactionFilter {
   return {
-    accountId: filters.accountId
-      ? Number(filters.accountId)
-      : undefined,
-    categoryId: filters.categoryId
-      ? Number(filters.categoryId)
-      : undefined,
+    accountId: filters.accountId ? Number(filters.accountId) : undefined,
+    categoryId: filters.categoryId ? Number(filters.categoryId) : undefined,
     transactionType: filters.transactionType || undefined,
     processingStatus: filters.processingStatus || undefined,
     fromDate: filters.fromDate || undefined,
@@ -172,6 +113,7 @@ function toTransactionFilter(
 
 function TransactionsPage() {
   const { user } = useAuth()
+  const { transactionVersion } = useAppShell()
   const currency = user?.currency || 'USD'
 
   const [transactionsPage, setTransactionsPage] =
@@ -179,8 +121,7 @@ function TransactionsPage() {
   const [accounts, setAccounts] = useState<FinancialAccount[]>([])
   const [categories, setCategories] = useState<Category[]>([])
 
-  const [filterForm, setFilterForm] =
-    useState<FilterForm>(EMPTY_FILTERS)
+  const [filterForm, setFilterForm] = useState<FilterForm>(EMPTY_FILTERS)
   const [appliedFilters, setAppliedFilters] =
     useState<FilterForm>(EMPTY_FILTERS)
   const [currentPage, setCurrentPage] = useState(0)
@@ -192,11 +133,6 @@ function TransactionsPage() {
   const [pageMessage, setPageMessage] = useState<string | null>(null)
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [createForm, setCreateForm] =
-    useState<CreateForm>(createEmptyTransactionForm)
-  const [createErrors, setCreateErrors] =
-    useState<Record<string, string>>({})
-  const [createMessage, setCreateMessage] = useState<string | null>(null)
 
   const [selectedTransaction, setSelectedTransaction] =
     useState<FinancialTransaction | null>(null)
@@ -204,6 +140,7 @@ function TransactionsPage() {
   const [detailsLoading, setDetailsLoading] = useState(false)
   const [selectedCategoryId, setSelectedCategoryId] = useState('')
   const [detailsMessage, setDetailsMessage] = useState<string | null>(null)
+  const [detailsError, setDetailsError] = useState<string | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
 
@@ -229,7 +166,7 @@ function TransactionsPage() {
         }
 
         setResourceError(
-          getErrorMessage(
+          formatApiErrorMessage(
             error,
             'Accounts and categories could not be loaded.',
           ),
@@ -239,15 +176,13 @@ function TransactionsPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [transactionVersion])
 
   useEffect(() => {
     let active = true
 
     transactionApi
-      .getTransactions(
-        toTransactionFilter(appliedFilters, currentPage),
-      )
+      .getTransactions(toTransactionFilter(appliedFilters, currentPage))
       .then((response) => {
         if (!active) {
           return
@@ -262,10 +197,7 @@ function TransactionsPage() {
         }
 
         setLoadError(
-          getErrorMessage(
-            error,
-            'Transactions could not be loaded.',
-          ),
+          formatApiErrorMessage(error, 'Transactions could not be loaded.'),
         )
       })
       .finally(() => {
@@ -277,7 +209,7 @@ function TransactionsPage() {
     return () => {
       active = false
     }
-  }, [appliedFilters, currentPage, reloadKey])
+  }, [appliedFilters, currentPage, reloadKey, transactionVersion])
 
   function refreshTransactions() {
     setLoading(true)
@@ -315,68 +247,11 @@ function TransactionsPage() {
     setLoading(true)
   }
 
-  function openCreateDialog() {
-    const firstActiveAccount = accounts.find(
-      (account) => account.status === 'ACTIVE',
-    )
-
-    setCreateForm({
-      ...createEmptyTransactionForm(),
-      accountId: firstActiveAccount
-        ? String(firstActiveAccount.id)
-        : '',
-    })
-    setCreateErrors({})
-    setCreateMessage(null)
-    setCreateDialogOpen(true)
-  }
-
-  function closeCreateDialog() {
-    if (!submitting) {
-      setCreateDialogOpen(false)
-    }
-  }
-
-  async function handleCreateTransaction(
-    event: FormEvent<HTMLFormElement>,
-  ) {
-    event.preventDefault()
-    setSubmitting(true)
-    setCreateErrors({})
-    setCreateMessage(null)
-
-    try {
-      await transactionApi.createTransaction({
-        accountId: Number(createForm.accountId),
-        transactionType: createForm.transactionType,
-        amount: Number(createForm.amount),
-        merchant: createForm.merchant.trim() || undefined,
-        description: createForm.description.trim() || undefined,
-        transactionDate: createForm.transactionDate,
-      })
-
-      setCreateDialogOpen(false)
-      setPageMessage(
-        'Transaction created. Its category and budget effects may take a few seconds to finish processing.',
-      )
-      setCurrentPage(0)
-      refreshTransactions()
-    } catch (error) {
-      if (error instanceof ApiError) {
-        setCreateErrors(error.fieldErrors)
-        setCreateMessage(error.message)
-      } else {
-        setCreateMessage('The transaction could not be created.')
-      }
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   async function openTransactionDetails(transactionId: number) {
     setSelectedTransaction(null)
     setSelectedCategoryId('')
     setDetailsMessage(null)
+    setDetailsError(null)
     setDetailsDialogOpen(true)
     setDetailsLoading(true)
 
@@ -386,17 +261,12 @@ function TransactionsPage() {
 
       setSelectedTransaction(transaction)
       setSelectedCategoryId(
-        transaction.categoryId
-          ? String(transaction.categoryId)
-          : '',
+        transaction.categoryId ? String(transaction.categoryId) : '',
       )
     } catch (error) {
       setDetailsDialogOpen(false)
       setLoadError(
-        getErrorMessage(
-          error,
-          'The transaction could not be loaded.',
-        ),
+        formatApiErrorMessage(error, 'The transaction could not be loaded.'),
       )
     } finally {
       setDetailsLoading(false)
@@ -421,24 +291,24 @@ function TransactionsPage() {
 
     setSubmitting(true)
     setDetailsMessage(null)
+    setDetailsError(null)
 
     try {
-      const updatedTransaction =
-        await transactionApi.overrideCategory(
-          selectedTransaction.id,
-          Number(selectedCategoryId),
-          selectedTransaction.version,
-        )
+      const updatedTransaction = await transactionApi.overrideCategory(
+        selectedTransaction.id,
+        Number(selectedCategoryId),
+        selectedTransaction.version,
+      )
 
       setSelectedTransaction(updatedTransaction)
       setDetailsMessage(
-        'Category updated. Budget calculations will be processed asynchronously.',
+        'Category overridden. Budget alerts will be re-evaluated asynchronously.',
       )
       setPageMessage('Transaction category updated.')
       refreshTransactions()
     } catch (error) {
-      setDetailsMessage(
-        getErrorMessage(
+      setDetailsError(
+        formatApiErrorMessage(
           error,
           'The transaction category could not be updated.',
         ),
@@ -452,6 +322,103 @@ function TransactionsPage() {
     (account) => account.status === 'ACTIVE',
   )
 
+  const columns: DataTableColumn<FinancialTransaction>[] = [
+    {
+      key: 'transaction',
+      header: 'Transaction',
+      render: (transaction) => {
+        const TypeIcon =
+          transaction.transactionType === 'INCOME'
+            ? ArrowDownLeft
+            : ArrowUpRight
+
+        return (
+          <div className="transaction-row__identity">
+            <span
+              className={`transaction-row__icon transaction-row__icon--${transaction.transactionType.toLowerCase()}`}
+            >
+              <TypeIcon size={20} />
+            </span>
+            <div>
+              <strong>
+                {transaction.merchant ||
+                  transaction.description ||
+                  'Transaction'}
+              </strong>
+              <span>{formatDate(transaction.transactionDate)}</span>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'account',
+      header: 'Account & Category',
+      render: (transaction) => (
+        <div className="transaction-row__metadata">
+          <span>{transaction.accountName}</span>
+          <button
+            className="mt-1 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-indigo-400/25 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300 transition hover:border-emerald-400/50 hover:text-emerald-300"
+            onClick={() => void openTransactionDetails(transaction.id)}
+            title="Click to override category"
+            type="button"
+          >
+            <Tag size={11} />
+            <span>{transaction.categoryName || 'Uncategorized'}</span>
+            {transaction.manualCategoryOverride && (
+              <span className="text-[10px] opacity-75">· Manual</span>
+            )}
+          </button>
+        </div>
+      ),
+    },
+    {
+      key: 'amount',
+      header: 'Amount',
+      align: 'right',
+      render: (transaction) => (
+        <strong
+          className={`transaction-amount tabular-nums transaction-amount--${transaction.transactionType.toLowerCase()}`}
+        >
+          {formatCurrency(transaction.amount, currency, {
+            signedType: transaction.transactionType,
+          })}
+        </strong>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (transaction) => (
+        <StatusBadge
+          icon={
+            transaction.processingStatus === 'PROCESSED' ? (
+              <CheckCircle2 size={12} />
+            ) : undefined
+          }
+          pulse={transaction.processingStatus === 'PENDING'}
+          tone={getProcessingStatusTone(transaction.processingStatus)}
+        >
+          {formatLabel(transaction.processingStatus)}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (transaction) => (
+        <Button
+          className="transaction-row__action"
+          onClick={() => void openTransactionDetails(transaction.id)}
+          variant="secondary"
+        >
+          Details
+        </Button>
+      ),
+    },
+  ]
+
   return (
     <div className="transactions-page">
       <header className="page-heading">
@@ -459,8 +426,8 @@ function TransactionsPage() {
           <p className="eyebrow">Financial activity</p>
           <h1>Transactions</h1>
           <p className="page-heading__description">
-            Add transactions, monitor processing, and review or override
-            automatic categorization.
+            Add transactions, monitor async SQS worker processing, or click any
+            category badge to override categorization.
           </p>
         </div>
 
@@ -476,7 +443,7 @@ function TransactionsPage() {
           <Button
             disabled={activeAccounts.length === 0}
             icon={<Plus size={18} />}
-            onClick={openCreateDialog}
+            onClick={() => setCreateDialogOpen(true)}
             variant="primary"
           >
             Add transaction
@@ -511,10 +478,7 @@ function TransactionsPage() {
           </div>
         </header>
 
-        <form
-          className="transaction-filters"
-          onSubmit={handleApplyFilters}
-        >
+        <form className="transaction-filters" onSubmit={handleApplyFilters}>
           <label>
             Account
             <select
@@ -561,8 +525,7 @@ function TransactionsPage() {
               onChange={(event) =>
                 setFilterForm((current) => ({
                   ...current,
-                  transactionType:
-                    event.target.value as '' | TransactionType,
+                  transactionType: event.target.value as '' | TransactionType,
                 }))
               }
               value={filterForm.transactionType}
@@ -652,7 +615,7 @@ function TransactionsPage() {
               activeAccounts.length > 0 ? (
                 <Button
                   icon={<Plus size={18} />}
-                  onClick={openCreateDialog}
+                  onClick={() => setCreateDialogOpen(true)}
                   variant="primary"
                 >
                   Add transaction
@@ -666,95 +629,7 @@ function TransactionsPage() {
         ) : (
           <DataTable<FinancialTransaction>
             caption="Transaction history"
-            columns={
-              [
-                {
-                  key: 'transaction',
-                  header: 'Transaction',
-                  render: (transaction) => {
-                    const TypeIcon =
-                      transaction.transactionType === 'INCOME'
-                        ? ArrowDownLeft
-                        : ArrowUpRight
-
-                    return (
-                      <div className="transaction-row__identity">
-                        <span
-                          className={`transaction-row__icon transaction-row__icon--${transaction.transactionType.toLowerCase()}`}
-                        >
-                          <TypeIcon size={20} />
-                        </span>
-                        <div>
-                          <strong>
-                            {transaction.merchant ||
-                              transaction.description ||
-                              'Transaction'}
-                          </strong>
-                          <span>{formatDate(transaction.transactionDate)}</span>
-                        </div>
-                      </div>
-                    )
-                  },
-                },
-                {
-                  key: 'account',
-                  header: 'Account & Category',
-                  render: (transaction) => (
-                    <div className="transaction-row__metadata">
-                      <span>{transaction.accountName}</span>
-                      <small>
-                        {transaction.categoryName || 'Uncategorized'}
-                      </small>
-                    </div>
-                  ),
-                },
-                {
-                  key: 'amount',
-                  header: 'Amount',
-                  align: 'right',
-                  render: (transaction) => (
-                    <strong
-                      className={`transaction-amount transaction-amount--${transaction.transactionType.toLowerCase()}`}
-                    >
-                      {formatCurrency(
-                        transaction.amount,
-                        currency,
-                        transaction.transactionType,
-                      )}
-                    </strong>
-                  ),
-                },
-                {
-                  key: 'status',
-                  header: 'Status',
-                  render: (transaction) => (
-                    <StatusBadge
-                      tone={getProcessingStatusTone(
-                        transaction.processingStatus,
-                      )}
-                    >
-                      {formatLabel(transaction.processingStatus)}
-                    </StatusBadge>
-                  ),
-                },
-                {
-                  key: 'actions',
-                  header: 'Actions',
-                  align: 'right',
-                  render: (transaction) => (
-                    <Button
-                      className="transaction-row__action"
-                      onClick={() =>
-                        void openTransactionDetails(transaction.id)
-                      }
-                      variant="secondary"
-                    >
-                      Details
-                    </Button>
-                  ),
-                },
-              ] satisfies DataTableColumn<FinancialTransaction>[]
-            }
+            columns={columns}
             pagination={{
               page: transactionsPage.page,
               totalPages: transactionsPage.totalPages,
@@ -768,196 +643,19 @@ function TransactionsPage() {
         )}
       </GlassCard>
 
-      <Modal
-        dialogClassName="transaction-dialog"
-        eyebrow="Manual transaction"
-        onClose={closeCreateDialog}
+      <AddTransactionModal
+        accounts={accounts}
+        categories={categories}
+        onClose={() => setCreateDialogOpen(false)}
+        onCreated={() => {
+          setPageMessage(
+            'Transaction created. Its category and budget effects will finish processing asynchronously.',
+          )
+          setCurrentPage(0)
+          refreshTransactions()
+        }}
         open={createDialogOpen}
-        title="Add transaction"
-        titleId="create-transaction-title"
-      >
-
-            <form
-              className="transaction-dialog__form"
-              onSubmit={handleCreateTransaction}
-            >
-              {createMessage && (
-                <div
-                  className="form-message form-message--error"
-                  role="alert"
-                >
-                  {createMessage}
-                </div>
-              )}
-
-              <div className="transaction-form-grid">
-                <label className="form-field">
-                  Account
-                  <div className="form-control">
-                    <Landmark size={18} />
-                    <select
-                      onChange={(event) =>
-                        setCreateForm((current) => ({
-                          ...current,
-                          accountId: event.target.value,
-                        }))
-                      }
-                      required
-                      value={createForm.accountId}
-                    >
-                      <option value="">Select an account</option>
-                      {activeAccounts.map((account) => (
-                        <option key={account.id} value={account.id}>
-                          {account.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {createErrors.accountId && (
-                    <span className="field-error">
-                      {createErrors.accountId}
-                    </span>
-                  )}
-                </label>
-
-                <label className="form-field">
-                  Type
-                  <div className="form-control">
-                    <ReceiptText size={18} />
-                    <select
-                      onChange={(event) =>
-                        setCreateForm((current) => ({
-                          ...current,
-                          transactionType:
-                            event.target.value as TransactionType,
-                        }))
-                      }
-                      value={createForm.transactionType}
-                    >
-                      {TRANSACTION_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {formatLabel(type)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
-
-                <label className="form-field">
-                  Amount
-                  <div className="form-control">
-                    <CircleDollarSign size={18} />
-                    <input
-                      min="0.01"
-                      onChange={(event) =>
-                        setCreateForm((current) => ({
-                          ...current,
-                          amount: event.target.value,
-                        }))
-                      }
-                      placeholder="0.00"
-                      required
-                      step="0.01"
-                      type="number"
-                      value={createForm.amount}
-                    />
-                  </div>
-                  {createErrors.amount && (
-                    <span className="field-error">
-                      {createErrors.amount}
-                    </span>
-                  )}
-                </label>
-
-                <label className="form-field">
-                  Date
-                  <div className="form-control">
-                    <CalendarDays size={18} />
-                    <input
-                      max={getToday()}
-                      onChange={(event) =>
-                        setCreateForm((current) => ({
-                          ...current,
-                          transactionDate: event.target.value,
-                        }))
-                      }
-                      required
-                      type="date"
-                      value={createForm.transactionDate}
-                    />
-                  </div>
-                  {createErrors.transactionDate && (
-                    <span className="field-error">
-                      {createErrors.transactionDate}
-                    </span>
-                  )}
-                </label>
-              </div>
-
-              <label className="form-field">
-                Merchant
-                <div className="form-control">
-                  <Store size={18} />
-                  <input
-                    maxLength={200}
-                    onChange={(event) =>
-                      setCreateForm((current) => ({
-                        ...current,
-                        merchant: event.target.value,
-                      }))
-                    }
-                    placeholder="Optional merchant"
-                    type="text"
-                    value={createForm.merchant}
-                  />
-                </div>
-                {createErrors.merchant && (
-                  <span className="field-error">
-                    {createErrors.merchant}
-                  </span>
-                )}
-              </label>
-
-              <label className="form-field">
-                Description
-                <textarea
-                  className="transaction-textarea"
-                  maxLength={500}
-                  onChange={(event) =>
-                    setCreateForm((current) => ({
-                      ...current,
-                      description: event.target.value,
-                    }))
-                  }
-                  placeholder="Optional transaction description"
-                  rows={3}
-                  value={createForm.description}
-                />
-                {createErrors.description && (
-                  <span className="field-error">
-                    {createErrors.description}
-                  </span>
-                )}
-              </label>
-
-              <footer className="transaction-dialog__actions">
-                <Button
-                  disabled={submitting}
-                  onClick={closeCreateDialog}
-                  variant="secondary"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  disabled={submitting}
-                  type="submit"
-                  variant="primary"
-                >
-                  {submitting ? 'Creating…' : 'Create transaction'}
-                </Button>
-              </footer>
-            </form>
-      </Modal>
+      />
 
       <Modal
         dialogClassName="transaction-dialog"
@@ -971,130 +669,124 @@ function TransactionsPage() {
         }
         titleId="transaction-details-title"
       >
-
-            {detailsLoading ? (
-              <div className="accounts-loading accounts-loading--dialog">
-                <span className="accounts-loading__spinner" />
-                <p>Loading transaction…</p>
-              </div>
-            ) : (
-              selectedTransaction && (
-                <div className="transaction-dialog__form">
-                  {detailsMessage && (
-                    <div
-                      className="form-message form-message--success"
-                      role="status"
-                    >
-                      {detailsMessage}
-                    </div>
-                  )}
-
-                  <div className="transaction-detail-grid">
-                    <div>
-                      <span>Amount</span>
-                      <strong>
-                        {formatCurrency(
-                          selectedTransaction.amount,
-                          currency,
-                          selectedTransaction.transactionType,
-                        )}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Date</span>
-                      <strong>
-                        {formatDate(
-                          selectedTransaction.transactionDate,
-                        )}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Account</span>
-                      <strong>{selectedTransaction.accountName}</strong>
-                    </div>
-                    <div>
-                      <span>Status</span>
-                      <strong>
-                        {formatLabel(
-                          selectedTransaction.processingStatus,
-                        )}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Source</span>
-                      <strong>
-                        {formatLabel(selectedTransaction.source)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Category source</span>
-                      <strong>
-                        {selectedTransaction.manualCategoryOverride
-                          ? 'Manual override'
-                          : 'Automatic'}
-                      </strong>
-                    </div>
-                  </div>
-
-                  {selectedTransaction.description && (
-                    <div className="transaction-description">
-                      <span>Description</span>
-                      <p>{selectedTransaction.description}</p>
-                    </div>
-                  )}
-
-                  <form
-                    className="category-override-form"
-                    onSubmit={handleCategoryOverride}
-                  >
-                    <label className="form-field">
-                      Category
-                      <div className="form-control">
-                        <Tag size={18} />
-                        <select
-                          onChange={(event) =>
-                            setSelectedCategoryId(event.target.value)
-                          }
-                          required
-                          value={selectedCategoryId}
-                        >
-                          <option value="">Select category</option>
-                          {categories.map((category) => (
-                            <option
-                              key={category.id}
-                              value={category.id}
-                            >
-                              {category.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <span className="field-hint">
-                        Saving this selection prevents automatic
-                        categorization from overwriting it.
-                      </span>
-                    </label>
-
-                    <footer className="transaction-dialog__actions">
-                      <Button
-                        disabled={submitting}
-                        onClick={closeDetailsDialog}
-                        variant="secondary"
-                      >
-                        Close
-                      </Button>
-                      <Button
-                        disabled={!selectedCategoryId || submitting}
-                        type="submit"
-                        variant="primary"
-                      >
-                        {submitting ? 'Updating…' : 'Update category'}
-                      </Button>
-                    </footer>
-                  </form>
+        {detailsLoading ? (
+          <div className="accounts-loading accounts-loading--dialog">
+            <span className="accounts-loading__spinner" />
+            <p>Loading transaction…</p>
+          </div>
+        ) : (
+          selectedTransaction && (
+            <div className="transaction-dialog__form">
+              {detailsMessage && (
+                <div
+                  className="form-message form-message--success"
+                  role="status"
+                >
+                  {detailsMessage}
                 </div>
-              )
-            )}
+              )}
+
+              {detailsError && (
+                <div className="form-message form-message--error" role="alert">
+                  {detailsError}
+                </div>
+              )}
+
+              <div className="transaction-detail-grid">
+                <div>
+                  <span>Amount</span>
+                  <strong className="tabular-nums">
+                    {formatCurrency(selectedTransaction.amount, currency, {
+                      signedType: selectedTransaction.transactionType,
+                    })}
+                  </strong>
+                </div>
+                <div>
+                  <span>Date</span>
+                  <strong>
+                    {formatDate(selectedTransaction.transactionDate)}
+                  </strong>
+                </div>
+                <div>
+                  <span>Account</span>
+                  <strong>{selectedTransaction.accountName}</strong>
+                </div>
+                <div>
+                  <span>Status</span>
+                  <strong>
+                    {formatLabel(selectedTransaction.processingStatus)}
+                  </strong>
+                </div>
+                <div>
+                  <span>Source</span>
+                  <strong>{formatLabel(selectedTransaction.source)}</strong>
+                </div>
+                <div>
+                  <span>Category source</span>
+                  <strong>
+                    {selectedTransaction.manualCategoryOverride
+                      ? 'Manual override'
+                      : 'Automatic'}
+                  </strong>
+                </div>
+              </div>
+
+              {selectedTransaction.description && (
+                <div className="transaction-description">
+                  <span>Description</span>
+                  <p>{selectedTransaction.description}</p>
+                </div>
+              )}
+
+              <form
+                className="category-override-form"
+                onSubmit={handleCategoryOverride}
+              >
+                <label className="form-field">
+                  Category
+                  <div className="form-control">
+                    <Tag size={18} />
+                    <select
+                      onChange={(event) =>
+                        setSelectedCategoryId(event.target.value)
+                      }
+                      required
+                      value={selectedCategoryId}
+                    >
+                      <option value="">Select category</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <span className="field-hint">
+                    Saving this selection sets manualCategoryOverride = true and
+                    triggers asynchronous budget re-evaluation.
+                  </span>
+                </label>
+
+                <footer className="transaction-dialog__actions">
+                  <Button
+                    disabled={submitting}
+                    onClick={closeDetailsDialog}
+                    variant="secondary"
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    disabled={!selectedCategoryId || submitting}
+                    type="submit"
+                    variant="primary"
+                  >
+                    {submitting ? 'Updating…' : 'Update category'}
+                  </Button>
+                </footer>
+              </form>
+            </div>
+          )
+        )}
       </Modal>
     </div>
   )

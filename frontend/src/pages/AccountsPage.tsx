@@ -20,6 +20,7 @@ import {
 } from '../components/ui'
 import { accountApi } from '../services/accountApi'
 import { ApiError } from '../services/apiClient'
+import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
 import {
   ACCOUNT_TYPES,
   type AccountType,
@@ -68,13 +69,6 @@ function formatAccountType(accountType: AccountType) {
     .join(' ')
 }
 
-function formatCurrency(value: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-  }).format(Number(value))
-}
-
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, {
     month: 'short',
@@ -84,7 +78,7 @@ function formatDate(value: string) {
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
+  return formatApiErrorMessage(error, fallback)
 }
 
 function AccountsPage() {

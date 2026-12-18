@@ -1,64 +1,65 @@
 import {
   AlertCircle,
   ArrowRight,
+  CheckCircle2,
   CircleDollarSign,
   FileUp,
   Gauge,
-  Landmark,
   LoaderCircle,
+  PiggyBank,
   Plus,
   ReceiptText,
   TrendingDown,
   TrendingUp,
-  WalletCards,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { ClearCentsLogo } from '../components/brand/ClearCentsLogo'
+import {
+  CashFlowChart,
+  type CashFlowSeriesPoint,
+} from '../components/charts/CashFlowChart'
+import { CategoryDonutChart } from '../components/charts/CategoryDonutChart'
+import { useAppShell } from '../components/layout/useAppShell'
 import {
   Button,
   ButtonLink,
+  DataTable,
   EmptyState,
   GlassCard,
-  SpendingBarChart,
   StatCard,
   StatusBadge,
-  type StatCardTone,
+  type DataTableColumn,
   type StatusTone,
 } from '../components/ui'
 import { accountApi } from '../services/accountApi'
-import { ApiError } from '../services/apiClient'
 import { summaryApi } from '../services/summaryApi'
 import { transactionApi } from '../services/transactionApi'
 import type { FinancialAccount } from '../types/account'
 import type { MonthlyBudgetUsage } from '../types/budget'
 import type {
-  MonthlyAccountSpending,
   MonthlyCashFlow,
   MonthlyCategorySpending,
 } from '../types/summary'
-import type { FinancialTransaction } from '../types/transaction'
+import type {
+  FinancialTransaction,
+  ProcessingStatus,
+} from '../types/transaction'
+import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
 
 interface DashboardData {
   accounts: FinancialAccount[]
   transactions: FinancialTransaction[]
   cashFlow: MonthlyCashFlow
+  previousCashFlow: MonthlyCashFlow | null
+  cashFlowSeries: CashFlowSeriesPoint[]
   categorySpending: MonthlyCategorySpending
-  accountSpending: MonthlyAccountSpending
   budgetUsage: MonthlyBudgetUsage
 }
 
-interface SummaryCard {
-  label: string
-  value: string
-  helperText: string
-  icon: LucideIcon
-  tone: StatCardTone
-}
-
 const ACCOUNT_PAGE_SIZE = 100
-const RECENT_TRANSACTION_COUNT = 5
+const RECENT_TRANSACTION_COUNT = 6
 
 function getCurrentMonth() {
   const currentDate = new Date()
@@ -67,11 +68,17 @@ function getCurrentMonth() {
   return `${currentDate.getFullYear()}-${month}`
 }
 
-function formatCurrency(value: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-  }).format(Number(value))
+function getTrailingMonths(selectedMonth: string, count: number): string[] {
+  const [year, month] = selectedMonth.split('-').map(Number)
+  const months: string[] = []
+
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const date = new Date(year, month - 1 - offset, 1)
+    const formattedMonth = String(date.getMonth() + 1).padStart(2, '0')
+    months.push(`${date.getFullYear()}-${formattedMonth}`)
+  }
+
+  return months
 }
 
 function formatMonth(value: string) {
@@ -83,6 +90,14 @@ function formatMonth(value: string) {
   }).format(new Date(year, month - 1, 1))
 }
 
+function formatShortMonth(value: string) {
+  const [year, month] = value.split('-').map(Number)
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+  }).format(new Date(year, month - 1, 1))
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat(undefined, {
     month: 'short',
@@ -90,32 +105,11 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T00:00:00`))
 }
 
-function formatAccountType(value: string) {
-  return value
-    .split('_')
-    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-    .join(' ')
-}
-
 function formatBudgetStatus(value: string) {
   return value
     .split('_')
     .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
     .join(' ')
-}
-
-function getErrorMessage(error: unknown) {
-  return error instanceof ApiError
-    ? error.message
-    : 'The dashboard could not be loaded.'
-}
-
-function getTransactionLabel(transaction: FinancialTransaction) {
-  return (
-    transaction.merchant ||
-    transaction.description ||
-    (transaction.transactionType === 'INCOME' ? 'Income' : 'Expense')
-  )
 }
 
 function getBudgetStatusTone(status: string): StatusTone {
@@ -128,6 +122,26 @@ function getBudgetStatusTone(status: string): StatusTone {
   }
 
   return 'danger'
+}
+
+function getProcessingStatusTone(status: ProcessingStatus): StatusTone {
+  if (status === 'PROCESSED') {
+    return 'success'
+  }
+
+  if (status === 'PENDING') {
+    return 'warning'
+  }
+
+  return 'danger'
+}
+
+function getTransactionLabel(transaction: FinancialTransaction) {
+  return (
+    transaction.merchant ||
+    transaction.description ||
+    (transaction.transactionType === 'INCOME' ? 'Income' : 'Expense')
+  )
 }
 
 function getProgressWidth(value: number) {
@@ -156,6 +170,7 @@ async function getAllAccounts() {
 
 function DashboardPage() {
   const { user } = useAuth()
+  const { transactionVersion, openQuickAddTransaction } = useAppShell()
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth)
   const [reloadKey, setReloadKey] = useState(0)
   const [dashboardData, setDashboardData] =
@@ -165,6 +180,7 @@ function DashboardPage() {
 
   useEffect(() => {
     let active = true
+    const trailingMonths = getTrailingMonths(selectedMonth, 6)
 
     Promise.all([
       getAllAccounts(),
@@ -172,30 +188,50 @@ function DashboardPage() {
         page: 0,
         size: RECENT_TRANSACTION_COUNT,
       }),
-      summaryApi.getCashFlow(selectedMonth),
+      Promise.all(
+        trailingMonths.map((month) => summaryApi.getCashFlow(month)),
+      ),
       summaryApi.getSpendingByCategory(selectedMonth),
-      summaryApi.getSpendingByAccount(selectedMonth),
       summaryApi.getBudgetUsage(selectedMonth),
     ])
       .then(
         ([
           accounts,
           transactionPage,
-          cashFlow,
+          cashFlowResults,
           categorySpending,
-          accountSpending,
           budgetUsage,
         ]) => {
           if (!active) {
             return
           }
 
+          const currentCashFlow = cashFlowResults[cashFlowResults.length - 1]
+          const previousCashFlow =
+            cashFlowResults.length > 1
+              ? cashFlowResults[cashFlowResults.length - 2]
+              : null
+
+          const cashFlowSeries: CashFlowSeriesPoint[] = cashFlowResults.map(
+            (entry, index) => {
+              const monthKey = trailingMonths[index]
+              return {
+                month: monthKey,
+                label: formatShortMonth(monthKey),
+                income: Number(entry.income),
+                expenses: Number(entry.expenses),
+                netCashFlow: Number(entry.netCashFlow),
+              }
+            },
+          )
+
           setDashboardData({
             accounts,
             transactions: transactionPage.content,
-            cashFlow,
+            cashFlow: currentCashFlow,
+            previousCashFlow,
+            cashFlowSeries,
             categorySpending,
-            accountSpending,
             budgetUsage,
           })
           setLoadError(null)
@@ -203,7 +239,9 @@ function DashboardPage() {
       )
       .catch((error: unknown) => {
         if (active) {
-          setLoadError(getErrorMessage(error))
+          setLoadError(
+            formatApiErrorMessage(error, 'The dashboard could not be loaded.'),
+          )
         }
       })
       .finally(() => {
@@ -215,7 +253,7 @@ function DashboardPage() {
     return () => {
       active = false
     }
-  }, [selectedMonth, reloadKey])
+  }, [selectedMonth, reloadKey, transactionVersion])
 
   function handleMonthChange(event: ChangeEvent<HTMLInputElement>) {
     setSelectedMonth(event.target.value)
@@ -234,7 +272,7 @@ function DashboardPage() {
       <div className="dashboard-page">
         <header className="page-heading">
           <div>
-            <p className="eyebrow">Overview</p>
+            <p className="eyebrow">Executive overview</p>
             <h1>Welcome back, {user?.username}</h1>
             <p className="page-heading__description">
               Loading your latest financial overview.
@@ -256,7 +294,7 @@ function DashboardPage() {
       <div className="dashboard-page">
         <header className="page-heading">
           <div>
-            <p className="eyebrow">Overview</p>
+            <p className="eyebrow">Executive overview</p>
             <h1>Welcome back, {user?.username}</h1>
             <p className="page-heading__description">
               Your financial overview is temporarily unavailable.
@@ -284,8 +322,9 @@ function DashboardPage() {
     accounts,
     transactions,
     cashFlow,
+    previousCashFlow,
+    cashFlowSeries,
     categorySpending,
-    accountSpending,
     budgetUsage,
   } = dashboardData
 
@@ -298,48 +337,105 @@ function DashboardPage() {
     0,
   )
 
+  const currency = cashFlow.currency
+  const income = Number(cashFlow.income)
+  const expenses = Number(cashFlow.expenses)
+  const netCashFlow = Number(cashFlow.netCashFlow)
+  const savingsRate = income > 0 ? Math.max((netCashFlow / income) * 100, 0) : 0
+
+  const previousIncome = Number(previousCashFlow?.income ?? 0)
+  const incomeDelta =
+    previousIncome > 0
+      ? ((income - previousIncome) / previousIncome) * 100
+      : null
+
+  const totalBudgeted = budgetUsage.budgets.reduce(
+    (total, budget) => total + Number(budget.budgetAmount),
+    0,
+  )
+  const totalBudgetSpent = budgetUsage.budgets.reduce(
+    (total, budget) => total + Number(budget.spentAmount),
+    0,
+  )
+  const budgetUtilization =
+    totalBudgeted > 0 ? (totalBudgetSpent / totalBudgeted) * 100 : null
+
   const budgetsNeedingAttention = budgetUsage.budgets.filter(
     (budget) => budget.status !== 'ON_TRACK',
   ).length
-
-  const currency = cashFlow.currency
 
   const orderedBudgets = [...budgetUsage.budgets].sort(
     (first, second) =>
       Number(second.usagePercentage) - Number(first.usagePercentage),
   )
 
-  const summaryCards: SummaryCard[] = [
+  const recentTransactionColumns: DataTableColumn<FinancialTransaction>[] = [
     {
-      label: 'Total balance',
-      value: formatCurrency(totalBalance, currency),
-      helperText: `Across ${activeAccounts.length} active account${activeAccounts.length === 1 ? '' : 's'}`,
-      icon: CircleDollarSign,
-      tone: 'blue',
+      key: 'date',
+      header: 'Date',
+      render: (transaction) => (
+        <span className="whitespace-nowrap text-xs text-slate-400">
+          {formatDate(transaction.transactionDate)}
+        </span>
+      ),
     },
     {
-      label: 'Monthly income',
-      value: formatCurrency(cashFlow.income, currency),
-      helperText: `Processed during ${formatMonth(selectedMonth)}`,
-      icon: TrendingUp,
-      tone: 'green',
+      key: 'merchant',
+      header: 'Merchant / Description',
+      render: (transaction) => (
+        <div className="min-w-0">
+          <strong className="block truncate text-sm font-semibold text-slate-100">
+            {getTransactionLabel(transaction)}
+          </strong>
+          <span className="text-xs text-slate-400">
+            {transaction.accountName}
+          </span>
+        </div>
+      ),
     },
     {
-      label: 'Monthly expenses',
-      value: formatCurrency(cashFlow.expenses, currency),
-      helperText: `Net cash flow ${formatCurrency(cashFlow.netCashFlow, currency)}`,
-      icon: TrendingDown,
-      tone: 'red',
+      key: 'category',
+      header: 'Category',
+      render: (transaction) => (
+        <StatusBadge tone={transaction.categoryName ? 'info' : 'neutral'}>
+          {transaction.categoryName || 'Uncategorized'}
+        </StatusBadge>
+      ),
     },
     {
-      label: 'Active budgets',
-      value: String(budgetUsage.budgets.length),
-      helperText:
-        budgetsNeedingAttention === 0
-          ? 'All budgets are on track'
-          : `${budgetsNeedingAttention} need attention`,
-      icon: Gauge,
-      tone: 'purple',
+      key: 'status',
+      header: 'Status',
+      render: (transaction) => (
+        <StatusBadge
+          icon={
+            transaction.processingStatus === 'PROCESSED' ? (
+              <CheckCircle2 size={12} />
+            ) : undefined
+          }
+          pulse={transaction.processingStatus === 'PENDING'}
+          tone={getProcessingStatusTone(transaction.processingStatus)}
+        >
+          {transaction.processingStatus}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'amount',
+      header: 'Amount',
+      align: 'right',
+      render: (transaction) => (
+        <strong
+          className={`tabular-nums text-sm font-semibold ${
+            transaction.transactionType === 'INCOME'
+              ? 'dashboard-money--income'
+              : 'dashboard-money--expense'
+          }`}
+        >
+          {formatCurrency(transaction.amount, currency, {
+            signedType: transaction.transactionType,
+          })}
+        </strong>
+      ),
     },
   ]
 
@@ -347,10 +443,11 @@ function DashboardPage() {
     <div className="dashboard-page">
       <header className="page-heading dashboard-heading">
         <div>
-          <p className="eyebrow">Overview</p>
+          <p className="eyebrow">Executive overview</p>
           <h1>Welcome back, {user?.username}</h1>
           <p className="page-heading__description">
-            Monitor your accounts, recent activity, and monthly spending.
+            Monitor net balances, cash flow velocity, and category budgets for{' '}
+            {formatMonth(selectedMonth)}.
           </p>
         </div>
 
@@ -365,13 +462,21 @@ function DashboardPage() {
             />
           </label>
 
-          <ButtonLink icon={<FileUp size={18} />} to="/imports" variant="secondary">
+          <ButtonLink
+            icon={<FileUp size={18} />}
+            to="/imports"
+            variant="secondary"
+          >
             Import CSV
           </ButtonLink>
 
-          <ButtonLink icon={<Plus size={18} />} to="/transactions" variant="primary">
+          <Button
+            icon={<Plus size={18} />}
+            onClick={openQuickAddTransaction}
+            variant="primary"
+          >
             Add transaction
-          </ButtonLink>
+          </Button>
         </div>
       </header>
 
@@ -385,64 +490,103 @@ function DashboardPage() {
         </div>
       )}
 
+      {/* 1. Top KPI Strip (4 Cards) */}
       <section className="summary-grid" aria-label="Financial summary">
-        {summaryCards.map(({ label, value, helperText, icon, tone }, index) => (
-          <StatCard
-            helperText={helperText}
-            hero={index === 0}
-            icon={icon}
-            key={label}
-            label={label}
-            tone={tone}
-            value={value}
-          />
-        ))}
+        <StatCard
+          helperText={`Across ${activeAccounts.length} active account${activeAccounts.length === 1 ? '' : 's'}`}
+          hero
+          icon={CircleDollarSign}
+          label="Total net balance"
+          tone="blue"
+          value={formatCurrency(totalBalance, currency)}
+          watermark={<ClearCentsLogo showWordmark={false} size={96} />}
+        />
+
+        <StatCard
+          badge={
+            incomeDelta !== null ? (
+              <span
+                className={`dashboard-trend-pill ${
+                  incomeDelta >= 0
+                    ? 'dashboard-trend-pill--up'
+                    : 'dashboard-trend-pill--down'
+                }`}
+              >
+                {incomeDelta >= 0 ? '+' : ''}
+                {incomeDelta.toFixed(1)}% MoM
+              </span>
+            ) : undefined
+          }
+          helperText={`Processed during ${formatMonth(selectedMonth)}`}
+          icon={TrendingUp}
+          label="Monthly income"
+          tone="green"
+          value={formatCurrency(income, currency)}
+        />
+
+        <StatCard
+          helperText={
+            budgetUtilization !== null
+              ? `${budgetUtilization.toFixed(0)}% of budgeted limits used`
+              : `${budgetsNeedingAttention} budget alert${budgetsNeedingAttention === 1 ? '' : 's'}`
+          }
+          icon={TrendingDown}
+          label="Monthly expenses"
+          tone="red"
+          value={formatCurrency(expenses, currency)}
+        />
+
+        <StatCard
+          helperText={
+            income > 0
+              ? `${savingsRate.toFixed(1)}% savings rate this month`
+              : 'Record income to track savings rate'
+          }
+          icon={PiggyBank}
+          label="Net cash flow"
+          progressRingPercentage={savingsRate}
+          tone="purple"
+          value={formatCurrency(netCashFlow, currency)}
+        />
       </section>
 
-      <div className="dashboard-grid">
+      {/* 2. Analytics Grid (65% / 35% Split) */}
+      <div className="dashboard-grid dashboard-grid--split mb-5">
         <GlassCard
           headerAction={
-            <Link className="text-link" to="/accounts">
-              View accounts
+            <Link className="text-link" to="/transactions">
+              Explore ledger
               <ArrowRight size={17} />
             </Link>
           }
-          subtitle="Current balances across active accounts."
-          title="Your accounts"
+          subtitle="Six-month income versus expense cash flow velocity."
+          title="Cash flow overview"
         >
-          {activeAccounts.length === 0 ? (
-            <EmptyState
-              action={
-                <ButtonLink to="/accounts" variant="secondary">
-                  Manage accounts
-                </ButtonLink>
-              }
-              description="Create an account to begin tracking your finances."
-              icon={<Landmark size={27} />}
-              title="No active accounts"
-            />
-          ) : (
-            <div className="dashboard-list">
-              {activeAccounts.slice(0, 5).map((account) => (
-                <div className="dashboard-list-row" key={account.id}>
-                  <span className="dashboard-row-icon">
-                    <WalletCards size={19} />
-                  </span>
-
-                  <div className="dashboard-row-copy">
-                    <strong>{account.name}</strong>
-                    <span>{formatAccountType(account.accountType)}</span>
-                  </div>
-
-                  <strong className="dashboard-row-value">
-                    {formatCurrency(account.currentBalance, account.currency)}
-                  </strong>
-                </div>
-              ))}
-            </div>
-          )}
+          <CashFlowChart currency={currency} data={cashFlowSeries} />
         </GlassCard>
 
+        <GlassCard
+          headerAction={
+            <span className="text-xs font-semibold tabular-nums text-slate-300">
+              {formatCurrency(
+                categorySpending.totalExpenses,
+                categorySpending.currency,
+              )}
+            </span>
+          }
+          subtitle={`Expense distribution for ${formatMonth(selectedMonth)}.`}
+          title="Category breakdown"
+        >
+          <CategoryDonutChart
+            categories={categorySpending.categories}
+            currency={categorySpending.currency}
+            totalExpenses={Number(categorySpending.totalExpenses)}
+          />
+        </GlassCard>
+      </div>
+
+      {/* 3. Operational Grid (65% / 35% Split) */}
+      <div className="dashboard-grid dashboard-grid--split">
         <GlassCard
           headerAction={
             <Link className="text-link" to="/transactions">
@@ -450,119 +594,39 @@ function DashboardPage() {
               <ArrowRight size={17} />
             </Link>
           }
-          subtitle="Your latest financial activity."
+          subtitle="Latest transactions and asynchronous categorization state."
           title="Recent transactions"
         >
           {transactions.length === 0 ? (
             <EmptyState
               action={
-                <ButtonLink to="/transactions" variant="secondary">
+                <Button onClick={openQuickAddTransaction} variant="secondary">
                   Add transaction
-                </ButtonLink>
+                </Button>
               }
               description="Create or import a transaction to see activity here."
               icon={<ReceiptText size={27} />}
               title="No transactions yet"
             />
           ) : (
-            <div className="dashboard-list">
-              {transactions.map((transaction) => (
-                <div className="dashboard-list-row" key={transaction.id}>
-                  <span
-                    className={`dashboard-row-icon dashboard-row-icon--${transaction.transactionType.toLowerCase()}`}
-                  >
-                    {transaction.transactionType === 'INCOME' ? (
-                      <TrendingUp size={19} />
-                    ) : (
-                      <TrendingDown size={19} />
-                    )}
-                  </span>
-
-                  <div className="dashboard-row-copy">
-                    <strong>{getTransactionLabel(transaction)}</strong>
-                    <span>
-                      {transaction.categoryName || 'Uncategorized'} ·{' '}
-                      {formatDate(transaction.transactionDate)}
-                    </span>
-                  </div>
-
-                  <div className="dashboard-transaction-value">
-                    <strong
-                      className={
-                        transaction.transactionType === 'INCOME'
-                          ? 'dashboard-money--income'
-                          : 'dashboard-money--expense'
-                      }
-                    >
-                      {transaction.transactionType === 'INCOME' ? '+' : '-'}
-                      {formatCurrency(transaction.amount, currency)}
-                    </strong>
-                    <span>{transaction.processingStatus}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DataTable<FinancialTransaction>
+              caption="Recent transactions"
+              columns={recentTransactionColumns}
+              rowKey={(transaction) => transaction.id}
+              rows={transactions}
+            />
           )}
         </GlassCard>
 
         <GlassCard
-          className="dashboard-card--wide"
-          headerAction={
-            <Link className="text-link" to="/transactions">
-              Explore transactions
-              <ArrowRight size={17} />
-            </Link>
-          }
-          subtitle={`How processed expenses were distributed during ${formatMonth(selectedMonth)}.`}
-          title="Monthly spending"
-        >
-          <div className="dashboard-spending-grid">
-            <SpendingBarChart
-              emptyMessage="No processed expenses for this month."
-              formatAmount={(amount) =>
-                formatCurrency(amount, categorySpending.currency)
-              }
-              items={categorySpending.categories.slice(0, 5).map((item) => ({
-                id: item.categoryId,
-                label: item.categoryName,
-                amount: Number(item.spentAmount),
-              }))}
-              title="By category"
-              totalFormatted={formatCurrency(
-                categorySpending.totalExpenses,
-                categorySpending.currency,
-              )}
-            />
-
-            <SpendingBarChart
-              emptyMessage="No processed account spending for this month."
-              formatAmount={(amount) =>
-                formatCurrency(amount, accountSpending.currency)
-              }
-              items={accountSpending.accounts.slice(0, 5).map((item) => ({
-                id: item.accountId,
-                label: item.accountName,
-                amount: Number(item.spentAmount),
-              }))}
-              title="By account"
-              totalFormatted={formatCurrency(
-                accountSpending.totalExpenses,
-                accountSpending.currency,
-              )}
-            />
-          </div>
-        </GlassCard>
-
-        <GlassCard
-          className="dashboard-card--wide"
           headerAction={
             <Link className="text-link" to="/budgets">
               Manage budgets
               <ArrowRight size={17} />
             </Link>
           }
-          subtitle={`Current budget usage for ${formatMonth(selectedMonth)}.`}
-          title="Budget health"
+          subtitle={`Threshold utilization for ${formatMonth(selectedMonth)}.`}
+          title="Active budgets & alerts"
         >
           {orderedBudgets.length === 0 ? (
             <EmptyState
@@ -577,13 +641,16 @@ function DashboardPage() {
               title="No budgets for this month"
             />
           ) : (
-            <div className="dashboard-budget-list">
-              {orderedBudgets.slice(0, 6).map((budget) => (
-                <div className="dashboard-budget-row" key={budget.budgetId}>
+            <div className="grid gap-4 p-5">
+              {orderedBudgets.slice(0, 5).map((budget) => (
+                <div
+                  className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0"
+                  key={budget.budgetId}
+                >
                   <div className="dashboard-budget-heading">
                     <div>
                       <strong>{budget.categoryName}</strong>
-                      <span>
+                      <span className="tabular-nums">
                         {formatCurrency(
                           budget.spentAmount,
                           budgetUsage.currency,
@@ -605,16 +672,14 @@ function DashboardPage() {
                     <span
                       className={`dashboard-budget-progress dashboard-budget-progress--${budget.status.toLowerCase()}`}
                       style={{
-                        width: `${getProgressWidth(
-                          budget.usagePercentage,
-                        )}%`,
+                        width: `${getProgressWidth(budget.usagePercentage)}%`,
                       }}
                     />
                   </div>
 
-                  <div className="dashboard-budget-details">
+                  <div className="dashboard-budget-details tabular-nums">
                     <span>
-                      {Number(budget.usagePercentage).toFixed(2)}% used
+                      {Number(budget.usagePercentage).toFixed(1)}% used
                     </span>
                     <span>
                       {formatCurrency(

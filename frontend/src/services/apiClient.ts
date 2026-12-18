@@ -28,20 +28,24 @@ function buildUrl(path: string) {
   return `${apiBaseUrl}${path}`
 }
 
+export const SESSION_EXPIRED_EVENT = 'clearcents:session-expired'
+
 async function createApiError(response: Response) {
+  const rateLimitFallback =
+    response.status === 429
+      ? 'Too many requests. Please wait a moment and try again.'
+      : 'The request could not be completed.'
+
   try {
     const errorResponse = (await response.json()) as ErrorResponse
 
     return new ApiError(
       response.status,
-      errorResponse.message || 'The request could not be completed.',
+      errorResponse.message || rateLimitFallback,
       errorResponse.errors,
     )
   } catch {
-    return new ApiError(
-      response.status,
-      'The request could not be completed.',
-    )
+    return new ApiError(response.status, rateLimitFallback)
   }
 }
 
@@ -65,6 +69,7 @@ async function performTokenRefresh(): Promise<boolean> {
 
     if (!response.ok) {
       tokenStorage.clearTokens()
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
 
       return false
     }
@@ -75,6 +80,7 @@ async function performTokenRefresh(): Promise<boolean> {
     return true
   } catch {
     tokenStorage.clearTokens()
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
 
     return false
   }

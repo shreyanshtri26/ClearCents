@@ -16,17 +16,28 @@ import {
   useEffect,
   useMemo,
   useState,
+  type DragEvent,
   type FormEvent,
 } from 'react'
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  GlassCard,
+  StatusBadge,
+  type DataTableColumn,
+  type StatusTone,
+} from '../components/ui'
 import { accountApi } from '../services/accountApi'
-import { Button } from '../components/ui'
-import { ApiError } from '../services/apiClient'
 import { transactionImportApi } from '../services/transactionImportApi'
 import type { FinancialAccount } from '../types/account'
 import type {
   TransactionImport,
   TransactionImportStatus,
 } from '../types/transactionImport'
+import { formatApiErrorMessage } from '../utils/formatters'
+
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 
 const TERMINAL_STATUSES = new Set<TransactionImportStatus>([
   'COMPLETED',
@@ -36,28 +47,33 @@ const TERMINAL_STATUSES = new Set<TransactionImportStatus>([
 
 const STATUS_DETAILS = {
   QUEUED: {
-    label: 'Queued',
+    label: 'QUEUED',
     description: 'Waiting for a worker to begin processing.',
+    tone: 'info' as StatusTone,
     Icon: Clock3,
   },
   RUNNING: {
-    label: 'Running',
+    label: 'PROCESSING',
     description: 'The worker is currently processing this file.',
+    tone: 'warning' as StatusTone,
     Icon: LoaderCircle,
   },
   COMPLETED: {
-    label: 'Completed',
+    label: 'COMPLETED',
     description: 'The import finished processing.',
+    tone: 'success' as StatusTone,
     Icon: CheckCircle2,
   },
   FAILED: {
-    label: 'Failed',
+    label: 'FAILED',
     description: 'The import stopped because of a processing failure.',
+    tone: 'danger' as StatusTone,
     Icon: XCircle,
   },
   ABANDONED: {
-    label: 'Abandoned',
+    label: 'ABANDONED',
     description: 'The import exhausted its recovery window.',
+    tone: 'danger' as StatusTone,
     Icon: AlertTriangle,
   },
 } satisfies Record<
@@ -65,13 +81,10 @@ const STATUS_DETAILS = {
   {
     label: string
     description: string
+    tone: StatusTone
     Icon: typeof Clock3
   }
 >
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) {
@@ -100,6 +113,34 @@ function count(value: number | null) {
   return value ?? 0
 }
 
+function validateCsvFile(file: File | null): string | null {
+  if (!file) {
+    return 'Select a CSV file to upload.'
+  }
+
+  if (!file.name.toLowerCase().endsWith('.csv')) {
+    return 'The selected file must use the .csv extension.'
+  }
+
+  if (file.size === 0) {
+    return 'The selected CSV file is empty.'
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return 'The CSV file exceeds the 10 MB maximum upload limit.'
+  }
+
+  return null
+}
+
+function upsertTrackedJob(
+  jobs: TransactionImport[],
+  nextJob: TransactionImport,
+): TransactionImport[] {
+  const remaining = jobs.filter((job) => job.id !== nextJob.id)
+  return [nextJob, ...remaining]
+}
+
 function ImportsPage() {
   const [accounts, setAccounts] = useState<FinancialAccount[]>([])
   const [accountsLoading, setAccountsLoading] = useState(true)
@@ -107,6 +148,7 @@ function ImportsPage() {
 
   const [accountId, setAccountId] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [dragActive, setDragActive] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
@@ -116,9 +158,10 @@ function ImportsPage() {
 
   const [trackedImport, setTrackedImport] =
     useState<TransactionImport | null>(null)
+  const [jobHistory, setJobHistory] = useState<TransactionImport[]>([])
   const [refreshing, setRefreshing] = useState(false)
   const [pollingError, setPollingError] = useState<string | null>(null)
-  const [downloading, setDownloading] = useState(false)
+  const [downloadingId, setDownloadingId] = useState<number | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -148,7 +191,7 @@ function ImportsPage() {
       .catch((error: unknown) => {
         if (active) {
           setAccountsError(
-            getErrorMessage(error, 'Accounts could not be loaded.'),
+            formatApiErrorMessage(error, 'Accounts could not be loaded.'),
           )
         }
       })
@@ -183,13 +226,14 @@ function ImportsPage() {
         .then((response) => {
           if (active) {
             setTrackedImport(response)
+            setJobHistory((current) => upsertTrackedJob(current, response))
             setPollingError(null)
           }
         })
         .catch((error: unknown) => {
           if (active) {
             setPollingError(
-              getErrorMessage(
+              formatApiErrorMessage(
                 error,
                 'Automatic status refresh temporarily failed.',
               ),
@@ -212,12 +256,48 @@ function ImportsPage() {
     return Math.min(
       100,
       Math.round(
-        (count(trackedImport.processedRows) /
-          count(trackedImport.totalRows)) *
+        (count(trackedImport.processedRows) / count(trackedImport.totalRows)) *
           100,
       ),
     )
   }, [trackedImport])
+
+  function handlePickedFile(file: File | null) {
+    setUploadError(null)
+
+    if (!file) {
+      setSelectedFile(null)
+      return
+    }
+
+    const validationError = validateCsvFile(file)
+    if (validationError) {
+      setSelectedFile(null)
+      setUploadError(validationError)
+      return
+    }
+
+    setSelectedFile(file)
+  }
+
+  function handleDragOver(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+    setDragActive(true)
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+    setDragActive(false)
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault()
+    event.stopPropagation()
+    setDragActive(false)
+    handlePickedFile(event.dataTransfer.files?.[0] ?? null)
+  }
 
   async function handleUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -226,19 +306,12 @@ function ImportsPage() {
 
     if (!accountId) {
       setUploadError('Select an account for this import.')
-
       return
     }
 
-    if (!selectedFile) {
-      setUploadError('Select a CSV file to upload.')
-
-      return
-    }
-
-    if (!selectedFile.name.toLowerCase().endsWith('.csv')) {
-      setUploadError('The selected file must use the .csv extension.')
-
+    const validationError = validateCsvFile(selectedFile)
+    if (validationError || !selectedFile) {
+      setUploadError(validationError ?? 'Select a CSV file to upload.')
       return
     }
 
@@ -251,12 +324,13 @@ function ImportsPage() {
       )
 
       setTrackedImport(response)
+      setJobHistory((current) => upsertTrackedJob(current, response))
       setLookupId(String(response.id))
       setSelectedFile(null)
       setPollingError(null)
     } catch (error) {
       setUploadError(
-        getErrorMessage(error, 'The CSV file could not be submitted.'),
+        formatApiErrorMessage(error, 'The CSV file could not be submitted.'),
       )
     } finally {
       setUploading(false)
@@ -272,61 +346,54 @@ function ImportsPage() {
 
     if (!Number.isInteger(parsedImportId) || parsedImportId <= 0) {
       setLookupError('Enter a valid positive import ID.')
-
       return
     }
 
     setLookupLoading(true)
 
     try {
-      const response =
-        await transactionImportApi.getImport(parsedImportId)
+      const response = await transactionImportApi.getImport(parsedImportId)
 
       setTrackedImport(response)
+      setJobHistory((current) => upsertTrackedJob(current, response))
       setPollingError(null)
     } catch (error) {
       setLookupError(
-        getErrorMessage(error, 'The requested import could not be loaded.'),
+        formatApiErrorMessage(error, 'The requested import could not be loaded.'),
       )
     } finally {
       setLookupLoading(false)
     }
   }
 
-  async function refreshImport() {
-    if (!trackedImport) {
-      return
-    }
-
+  async function refreshImportById(importId: number) {
     setRefreshing(true)
     setPollingError(null)
 
     try {
-      const response = await transactionImportApi.getImport(
-        trackedImport.id,
-      )
+      const response = await transactionImportApi.getImport(importId)
 
       setTrackedImport(response)
+      setJobHistory((current) => upsertTrackedJob(current, response))
     } catch (error) {
       setPollingError(
-        getErrorMessage(error, 'The import status could not be refreshed.'),
+        formatApiErrorMessage(
+          error,
+          'The import status could not be refreshed.',
+        ),
       )
     } finally {
       setRefreshing(false)
     }
   }
 
-  async function downloadRejectedOutput() {
-    if (!trackedImport) {
-      return
-    }
-
-    setDownloading(true)
+  async function downloadRejectedOutput(importId: number) {
+    setDownloadingId(importId)
     setDownloadError(null)
 
     try {
       const download =
-        await transactionImportApi.getRejectedOutput(trackedImport.id)
+        await transactionImportApi.getRejectedOutput(importId)
 
       const downloadUrl = URL.createObjectURL(download.blob)
       const anchor = document.createElement('a')
@@ -339,13 +406,13 @@ function ImportsPage() {
       URL.revokeObjectURL(downloadUrl)
     } catch (error) {
       setDownloadError(
-        getErrorMessage(
+        formatApiErrorMessage(
           error,
           'The rejected-row CSV could not be downloaded.',
         ),
       )
     } finally {
-      setDownloading(false)
+      setDownloadingId(null)
     }
   }
 
@@ -354,15 +421,88 @@ function ImportsPage() {
     : null
   const StatusIcon = statusDetails?.Icon
 
+  const trackerColumns: DataTableColumn<TransactionImport>[] = [
+    {
+      key: 'id',
+      header: 'Import ID',
+      render: (job) => (
+        <strong className="tabular-nums text-slate-100">#{job.id}</strong>
+      ),
+    },
+    {
+      key: 'file',
+      header: 'File & Account',
+      render: (job) => (
+        <div className="min-w-0">
+          <strong className="block truncate text-sm text-slate-100">
+            {job.originalFileName}
+          </strong>
+          <span className="text-xs text-slate-400">
+            {job.accountName} · {formatFileSize(job.fileSizeBytes)}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (job) => {
+        const meta = STATUS_DETAILS[job.status]
+        return (
+          <StatusBadge pulse={job.status === 'RUNNING'} tone={meta.tone}>
+            {meta.label}
+          </StatusBadge>
+        )
+      },
+    },
+    {
+      key: 'counts',
+      header: 'Rows (Total / Proc / Skip)',
+      align: 'right',
+      render: (job) => (
+        <span className="tabular-nums text-xs text-slate-200">
+          {count(job.totalRows)} / {count(job.processedRows)} /{' '}
+          {count(job.skippedRows)}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (job) => (
+        <div className="inline-flex items-center gap-2">
+          {job.rejectedOutputAvailable && (
+            <Button
+              disabled={downloadingId === job.id}
+              icon={<Download size={14} />}
+              onClick={() => void downloadRejectedOutput(job.id)}
+              variant="secondary"
+            >
+              Rejected CSV
+            </Button>
+          )}
+          <Button
+            icon={<RefreshCw size={14} />}
+            onClick={() => void refreshImportById(job.id)}
+            variant="secondary"
+          >
+            Inspect
+          </Button>
+        </div>
+      ),
+    },
+  ]
+
   return (
-    <main className="page-content">
+    <div className="imports-page">
       <header className="page-heading">
         <div>
           <p className="eyebrow">Batch processing</p>
-          <h1>Transaction imports</h1>
+          <h1>CSV imports</h1>
           <p className="page-heading__description">
-            Upload transaction CSV files and monitor their asynchronous
-            processing status.
+            Upload transaction CSV files to S3 and monitor restartable Spring
+            Batch worker jobs.
           </p>
         </div>
       </header>
@@ -371,10 +511,8 @@ function ImportsPage() {
         <article className="content-card import-upload-card">
           <div className="content-card__header">
             <div>
-              <h2>Upload CSV</h2>
-              <p>
-                Select an active account and a CSV file up to 10 MB.
-              </p>
+              <h2>Drag &amp; drop CSV upload</h2>
+              <p>Select an active account and drop a .csv file up to 10 MB.</p>
             </div>
 
             <span className="import-card-icon">
@@ -401,9 +539,9 @@ function ImportsPage() {
                 <Landmark size={18} />
 
                 <select
-                  value={accountId}
-                  onChange={(event) => setAccountId(event.target.value)}
                   disabled={accountsLoading || accounts.length === 0}
+                  onChange={(event) => setAccountId(event.target.value)}
+                  value={accountId}
                 >
                   {accountsLoading && (
                     <option value="">Loading accounts...</option>
@@ -422,14 +560,20 @@ function ImportsPage() {
               </span>
             </label>
 
-            <label className="import-file-picker">
+            <label
+              className={`import-file-picker ${
+                dragActive ? 'border-emerald-400 bg-emerald-500/10' : ''
+              }`}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+            >
               <input
-                type="file"
                 accept=".csv,text/csv"
-                onChange={(event) => {
-                  setSelectedFile(event.target.files?.[0] ?? null)
-                  setUploadError(null)
-                }}
+                onChange={(event) =>
+                  handlePickedFile(event.target.files?.[0] ?? null)
+                }
+                type="file"
               />
 
               <span className="import-file-picker__icon">
@@ -440,30 +584,25 @@ function ImportsPage() {
                 <strong>
                   {selectedFile
                     ? selectedFile.name
-                    : 'Choose a CSV file'}
+                    : dragActive
+                      ? 'Drop your CSV file here'
+                      : 'Drag and drop a CSV file, or click to browse'}
                 </strong>
 
                 <small>
                   {selectedFile
-                    ? formatFileSize(selectedFile.size)
-                    : 'Click to browse files on your device'}
+                    ? `${formatFileSize(selectedFile.size)} · Ready to upload`
+                    : 'Supports .csv files up to 10 MB'}
                 </small>
               </span>
             </label>
 
             <Button
               className="import-submit"
-              disabled={
-                uploading ||
-                accountsLoading ||
-                accounts.length === 0
-              }
+              disabled={uploading || accountsLoading || accounts.length === 0}
               icon={
                 uploading ? (
-                  <LoaderCircle
-                    className="import-icon--spinning"
-                    size={18}
-                  />
+                  <LoaderCircle className="import-icon--spinning" size={18} />
                 ) : (
                   <UploadCloud size={18} />
                 )
@@ -502,12 +641,12 @@ function ImportsPage() {
                   <Rows3 size={18} />
 
                   <input
-                    type="number"
                     min="1"
-                    step="1"
-                    placeholder="For example, 42"
-                    value={lookupId}
                     onChange={(event) => setLookupId(event.target.value)}
+                    placeholder="For example, 42"
+                    step="1"
+                    type="number"
+                    value={lookupId}
                   />
                 </span>
               </label>
@@ -516,10 +655,7 @@ function ImportsPage() {
                 disabled={lookupLoading}
                 icon={
                   lookupLoading ? (
-                    <LoaderCircle
-                      className="import-icon--spinning"
-                      size={17}
-                    />
+                    <LoaderCircle className="import-icon--spinning" size={17} />
                   ) : (
                     <Search size={17} />
                   )
@@ -553,18 +689,18 @@ function ImportsPage() {
         </div>
       </section>
 
-      <section className="content-card import-status-card">
+      <GlassCard
+        className="import-status-card mb-5"
+        subtitle="Real-time lifecycle state, chunk progress, and rejected-row artifact recovery."
+        title="Active import job"
+      >
         {!trackedImport || !statusDetails || !StatusIcon ? (
-          <div className="empty-state import-empty-state">
-            <span className="empty-state__icon">
-              <Rows3 size={27} />
-            </span>
-
-            <h3>No import selected</h3>
-            <p>
-              Submit a CSV or enter an import ID to monitor its status.
-            </p>
-          </div>
+          <EmptyState
+            className="import-empty-state"
+            description="Submit a CSV or enter an import ID to monitor its status."
+            icon={<Rows3 size={27} />}
+            title="No import selected"
+          />
         ) : (
           <>
             <div className="import-status-card__header">
@@ -586,11 +722,12 @@ function ImportsPage() {
                   <div className="import-status-card__title">
                     <h2>{trackedImport.originalFileName}</h2>
 
-                    <span
-                      className={`import-status-badge import-status-badge--${trackedImport.status.toLowerCase()}`}
+                    <StatusBadge
+                      pulse={trackedImport.status === 'RUNNING'}
+                      tone={statusDetails.tone}
                     >
                       {statusDetails.label}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   <p>
@@ -602,9 +739,9 @@ function ImportsPage() {
               <div className="import-status-card__actions">
                 {trackedImport.rejectedOutputAvailable && (
                   <Button
-                    disabled={downloading}
+                    disabled={downloadingId === trackedImport.id}
                     icon={
-                      downloading ? (
+                      downloadingId === trackedImport.id ? (
                         <LoaderCircle
                           className="import-icon--spinning"
                           size={17}
@@ -613,10 +750,14 @@ function ImportsPage() {
                         <Download size={17} />
                       )
                     }
-                    onClick={() => void downloadRejectedOutput()}
+                    onClick={() =>
+                      void downloadRejectedOutput(trackedImport.id)
+                    }
                     variant="secondary"
                   >
-                    {downloading ? 'Downloading...' : 'Rejected CSV'}
+                    {downloadingId === trackedImport.id
+                      ? 'Downloading...'
+                      : 'Rejected CSV'}
                   </Button>
                 )}
 
@@ -630,7 +771,7 @@ function ImportsPage() {
                       size={17}
                     />
                   }
-                  onClick={() => void refreshImport()}
+                  onClick={() => void refreshImportById(trackedImport.id)}
                   variant="secondary"
                 >
                   Refresh
@@ -638,7 +779,7 @@ function ImportsPage() {
               </div>
             </div>
 
-            <div className="import-status-summary">
+            <div className="import-status-summary tabular-nums">
               <div>
                 <strong>{count(trackedImport.totalRows)}</strong>
                 <span>Total rows</span>
@@ -676,7 +817,7 @@ function ImportsPage() {
                 </div>
 
                 {count(trackedImport.totalRows) > 0 && (
-                  <strong>{progressPercentage}%</strong>
+                  <strong className="tabular-nums">{progressPercentage}%</strong>
                 )}
               </div>
 
@@ -727,9 +868,7 @@ function ImportsPage() {
 
               <div>
                 <span>File size</span>
-                <strong>
-                  {formatFileSize(trackedImport.fileSizeBytes)}
-                </strong>
+                <strong>{formatFileSize(trackedImport.fileSizeBytes)}</strong>
               </div>
 
               <div>
@@ -758,8 +897,22 @@ function ImportsPage() {
             </div>
           </>
         )}
-      </section>
-    </main>
+      </GlassCard>
+
+      {jobHistory.length > 0 && (
+        <GlassCard
+          subtitle="Jobs submitted or looked up during this session."
+          title="Import job tracker"
+        >
+          <DataTable<TransactionImport>
+            caption="Import job tracker"
+            columns={trackerColumns}
+            rowKey={(job) => job.id}
+            rows={jobHistory}
+          />
+        </GlassCard>
+      )}
+    </div>
   )
 }
 

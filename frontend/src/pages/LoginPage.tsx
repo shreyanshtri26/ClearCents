@@ -4,7 +4,7 @@ import { ArrowRight, LockKeyhole, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui'
-import { ApiError } from '../services/apiClient'
+import { formatApiErrorMessage } from '../utils/formatters'
 
 interface LoginLocationState {
   from?: string
@@ -32,9 +32,10 @@ function LoginPage() {
       navigate(locationState?.from ?? '/', { replace: true })
     } catch (error) {
       setErrorMessage(
-        error instanceof ApiError
-          ? error.message
-          : 'ClearCents could not complete the login request.',
+        formatApiErrorMessage(
+          error,
+          'ClearCents could not complete the login request.',
+        ),
       )
     } finally {
       setSubmitting(false)

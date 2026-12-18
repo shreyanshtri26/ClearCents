@@ -22,6 +22,7 @@ import {
 } from '../components/ui'
 import { ApiError } from '../services/apiClient'
 import { budgetApi } from '../services/budgetApi'
+import { formatApiErrorMessage, formatCurrency } from '../utils/formatters'
 import { categoryApi } from '../services/categoryApi'
 import type {
   Budget,
@@ -68,13 +69,6 @@ function formatMonth(month: string) {
   }).format(new Date(`${month}-01T12:00:00Z`))
 }
 
-function formatCurrency(value: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-  }).format(Number(value))
-}
-
 function formatPercentage(value: number) {
   return `${Number(value).toFixed(1)}%`
 }
@@ -104,7 +98,7 @@ function getBudgetTone(status: BudgetStatus): StatusTone {
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
+  return formatApiErrorMessage(error, fallback)
 }
 
 function BudgetsPage() {

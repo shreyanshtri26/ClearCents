@@ -52,18 +52,6 @@
   letter-spacing: -0.025em;
 }
 
-.auth-panel__brand span {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  color: #ecfdf5;
-  background: var(--gradient-wealth-emerald);
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  border-radius: 11px;
-  box-shadow: 0 12px 26px -8px rgba(16, 185, 129, 0.5);
-}
-
 .auth-panel__content {
   max-width: 550px;
   margin: auto 0;
