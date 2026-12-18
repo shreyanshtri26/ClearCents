@@ -277,7 +277,7 @@ function AppShell() {
               className="top-bar__currency-pill"
               title="Account base currency"
             >
-              {user?.currency ?? 'USD'} BASE
+              {user?.currency ?? 'INR'} BASE
             </span>
           </div>
 
