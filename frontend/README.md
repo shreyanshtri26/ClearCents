@@ -52,3 +52,8 @@ npm run build
 ```
 
 For complete project setup and troubleshooting, see the [local development guide](../docs/getting-started/local-development.md).
+## Local development
+
+`npm --prefix frontend run dev` serves only the UI. Point it at the deployed API so the demo login works locally:
+create `frontend/.env.local` (git-ignored) with `VITE_API_PROXY_TARGET=https://clearcents.vercel.app`.
+Demo account: `demo` / `ClearCents#2026`.
