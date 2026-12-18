@@ -2,22 +2,10 @@ name: Verify and deploy frontend
 
 on:
   pull_request:
-    paths:
-      - "frontend/**"
-      - "api/**"
-      - "package.json"
-      - "vercel.json"
-      - ".github/workflows/deploy-frontend.yml"
 
   push:
     branches:
       - main
-    paths:
-      - "frontend/**"
-      - "api/**"
-      - "package.json"
-      - "vercel.json"
-      - ".github/workflows/deploy-frontend.yml"
 
   workflow_dispatch:
 
@@ -27,6 +15,8 @@ permissions:
 env:
   AWS_REGION: us-east-1
   AWS_PAGER: ""
+  VERCEL_ORG_ID: team_ASrt3smQcnnArejITyphIyJW
+  VERCEL_PROJECT_ID: prj_8dkgKToM6iN9oLAwA8bIiXu6Rf3W
 
 jobs:
   verify:
@@ -67,6 +57,38 @@ jobs:
           path: frontend/dist
           if-no-files-found: error
           retention-days: 1
+
+  vercel:
+    name: Deploy to Vercel
+    needs: verify
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Require VERCEL_TOKEN
+        run: test -n "$VERCEL_TOKEN" || { echo "::error::Add the VERCEL_TOKEN repository secret"; exit 1; }
+
+      - name: Pull Vercel settings
+        run: npx --yes vercel@latest pull --yes --environment=${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: npx --yes vercel@latest build ${{ github.ref == 'refs/heads/main' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          URL="$(npx --yes vercel@latest deploy --prebuilt ${{ github.ref == 'refs/heads/main' && '--prod' || '' }} --token="$VERCEL_TOKEN")"
+          echo "Deployed: $URL"
+          echo "### Vercel: $URL" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy frontend

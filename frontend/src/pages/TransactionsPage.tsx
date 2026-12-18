@@ -25,7 +25,7 @@ import {
 import { accountApi } from '../services/accountApi'
 import { categoryApi } from '../services/categoryApi'
 import { transactionApi } from '../services/transactionApi'
-import type { FinancialAccount } from '../types/account'
+import type { FinancialAccount, PageResponse } from '../types/account'
 import type { Category } from '../types/category'
 import {
   PROCESSING_STATUSES,

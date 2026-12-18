@@ -91,7 +91,7 @@ export function CategoryDonutChart({
               nameKey="name"
               outerRadius={82}
               paddingAngle={3}
-              stroke="rgba(15, 23, 42, 0.7)"
+              stroke="rgba(9, 9, 11, 0.7)"
               strokeWidth={2}
             >
               {slices.map((slice, index) => (

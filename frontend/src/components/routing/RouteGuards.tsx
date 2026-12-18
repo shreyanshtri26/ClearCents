@@ -5,7 +5,11 @@ function LoadingScreen() {
   return (
     <div className="session-loading">
       <span className="session-loading__spinner" />
-      <p>Loading ClearCents...</p>
+      <strong className="session-loading__brand">
+        Clear<span>Cents</span>
+      </strong>
+      <span className="session-loading__bar" />
+      <p>Preparing your finances...</p>
     </div>
   )
 }

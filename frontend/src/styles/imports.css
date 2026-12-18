@@ -69,7 +69,7 @@
   place-items: center;
   color: var(--color-emerald-400);
   background: var(--bg-income-soft);
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  border: 1px solid rgba(0, 155, 77, 0.35);
   border-radius: 12px;
 }
 
@@ -155,7 +155,7 @@
 }
 
 :root[data-theme="light"] .import-format-card__code {
-  color: #1E1B4B;
+  color: #09090B;
 }
 
 .import-format-card__example {
@@ -324,7 +324,7 @@
 .import-progress-track span {
   height: 100%;
   display: block;
-  background: linear-gradient(90deg, #6366f1 0%, #34d399 100%);
+  background: linear-gradient(90deg, #009B4D 0%, #BAFF39 100%);
   border-radius: inherit;
   transition: width 300ms ease;
 }

@@ -18,7 +18,16 @@
     <title>ClearCents</title>
 </head>
 <body>
-<div id="root"></div>
+<div id="root">
+    <style>
+        body{margin:0;background:#09090B}
+        .boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;font-family:Inter,system-ui,sans-serif;color:#FFF}
+        .boot i{width:36px;height:36px;border:3px solid #333;border-top-color:#BAFF39;border-right-color:#009B4D;border-radius:50%;animation:b .7s linear infinite}
+        .boot b{font-size:1.5rem;letter-spacing:-.02em}.boot b span{color:#BAFF39}
+        @keyframes b{to{transform:rotate(360deg)}}
+    </style>
+    <div class="boot"><i></i><b>Clear<span>Cents</span></b></div>
+</div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

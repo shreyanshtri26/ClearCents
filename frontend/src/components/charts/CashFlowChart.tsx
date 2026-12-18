@@ -129,19 +129,19 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
               margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
             >
               <CartesianGrid
-                stroke="rgba(148, 163, 184, 0.12)"
+                stroke="rgba(110, 110, 110, 0.12)"
                 strokeDasharray="3 3"
                 vertical={false}
               />
               <XAxis
                 axisLine={false}
                 dataKey="label"
-                tick={{ fill: '#94A3B8', fontSize: 12 }}
+                tick={{ fill: '#6E6E6E', fontSize: 12 }}
                 tickLine={false}
               />
               <YAxis
                 axisLine={false}
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                tick={{ fill: '#6E6E6E', fontSize: 11 }}
                 tickFormatter={(value: number) =>
                   new Intl.NumberFormat(undefined, {
                     notation: 'compact',
@@ -152,7 +152,7 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
               />
               <Tooltip
                 content={<CashFlowTooltip currency={currency} />}
-                cursor={{ fill: 'rgba(148, 163, 184, 0.07)' }}
+                cursor={{ fill: 'rgba(110, 110, 110, 0.07)' }}
               />
               <Bar
                 dataKey="income"

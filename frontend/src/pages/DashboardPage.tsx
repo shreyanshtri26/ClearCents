@@ -213,7 +213,7 @@ function DashboardPage() {
               : null
 
           const cashFlowSeries: CashFlowSeriesPoint[] = cashFlowResults.map(
-            (entry: CashFlowResponse, index: number) => {
+            (entry: MonthlyCashFlow, index: number) => {
               const monthKey = trailingMonths[index]
               return {
                 month: monthKey,
